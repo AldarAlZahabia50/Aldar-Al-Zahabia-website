@@ -1,0 +1,73 @@
+import { notFound } from 'next/navigation';
+import Link from 'next/link';
+import type { Metadata } from 'next';
+import Cover from '@/components/Cover';
+import { AddToCart } from '@/components/Cart';
+import { BookRow } from '@/components/BookCard';
+import { BOOKS, getBook, related } from '@/lib/books';
+import { SITE } from '@/lib/site';
+
+export const dynamicParams = false;
+export const generateStaticParams = () => BOOKS.map((b) => ({ slug: b.slug }));
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const b = getBook((await params).slug);
+  if (!b) return {};
+  return {
+    title: `${b.title} - ${b.author}`,
+    description: b.description.slice(0, 160),
+    openGraph: { images: b.cover ? [b.cover] : [] },
+  };
+}
+
+export default async function BookPage({ params }: { params: Promise<{ slug: string }> }) {
+  const book = getBook((await params).slug);
+  if (!book) notFound();
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'Book',
+    name: book.title,
+    author: { '@type': 'Person', name: book.author },
+    genre: book.category,
+    inLanguage: 'ar',
+    publisher: { '@type': 'Organization', name: SITE.name },
+    description: book.description,
+    ...(book.cover ? { image: book.cover } : {}),
+  };
+  return (
+    <div className="container">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <nav className="crumbs" aria-label="مسار التصفح">
+        <Link href="/">الرئيسية</Link> / <Link href={`/category/${book.categorySlug}`}>{book.category}</Link> / <span>{book.title}</span>
+      </nav>
+      <div className="pdp">
+        <div className="pdp-cover">
+          {book.bestseller && <span className="badge">الأكثر مبيعًا</span>}
+          <Cover src={book.cover} title={book.title} author={book.author} sizes="(max-width: 768px) 80vw, 420px" priority />
+        </div>
+        <div className="pdp-info">
+          <h1>{book.title}</h1>
+          <p className="pdp-author">تأليف: <Link href={`/search?q=${encodeURIComponent(book.author)}`}>{book.author}</Link></p>
+          <dl className="pdp-meta">
+            <div><dt>التصنيف</dt><dd><Link href={`/category/${book.categorySlug}`}>{book.category}</Link></dd></div>
+            <div><dt>الناشر</dt><dd>{SITE.name}</dd></div>
+          </dl>
+          {book.price != null && <p className="pdp-price">{book.price.toLocaleString('ar-EG')} {SITE.currency}</p>}
+          <div className="pdp-buy">
+            <AddToCart book={book} big />
+          </div>
+          <ul className="pdp-perks">
+            <li>💵 ادفع لما الكتاب يوصلك</li>
+            <li>🚚 توصيل لكل محافظات مصر</li>
+            {SITE.bundle && <li>📚 اشترِ {SITE.bundle.minQty.toLocaleString('ar-EG')} كتب وخد خصم {SITE.bundle.percent.toLocaleString('ar-EG')}٪</li>}
+          </ul>
+          <section className="pdp-desc">
+            <h2>نبذة عن الكتاب</h2>
+            <p>{book.description}</p>
+          </section>
+        </div>
+      </div>
+      <BookRow title="ممكن يعجبك كمان" books={related(book, 10)} />
+    </div>
+  );
+}
