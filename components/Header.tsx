@@ -17,8 +17,7 @@ const WA_TEXT = encodeURIComponent('مرحبًا، عندي استفسار بخ�
 const CONTACTS = [
   {
     key: 'facebook',
-    name: 'فيسبوك',
-    hint: 'صفحة الدار الذهبية على فيسبوك',
+    name: 'Facebook',
     href: 'https://www.facebook.com/AlZahabiabookstore',
     icon: (
       <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
@@ -28,8 +27,7 @@ const CONTACTS = [
   },
   {
     key: 'instagram',
-    name: 'إنستجرام',
-    hint: 'تابعنا على إنستجرام',
+    name: 'Instagram',
     href: 'https://www.instagram.com/aldar_alzahabia/',
     icon: (
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
@@ -41,8 +39,7 @@ const CONTACTS = [
   },
   {
     key: 'whatsapp',
-    name: 'واتساب',
-    hint: 'ابدأ محادثة معنا الآن',
+    name: 'Whatsapp',
     href: `https://wa.me/${WA_NUMBER}?text=${WA_TEXT}`,
     icon: (
       <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
@@ -52,6 +49,24 @@ const CONTACTS = [
   },
 ];
 
+const CONTACT_CSS = `
+.header-actions{display:flex;align-items:center;gap:12px;flex-shrink:0}
+.contact-wrap{position:relative}
+.contact-pop{position:absolute;top:calc(100% + 12px);left:0;z-index:90;width:210px;padding:12px;background:#fff;border:1px solid #eadfce;border-radius:22px;box-shadow:0 18px 44px rgba(36,26,22,.22);display:grid;gap:10px;transform-origin:top left;animation:cPop .25s cubic-bezier(.2,.9,.3,1.15)}
+.contact-pop::before{content:"";position:absolute;top:-7px;left:34px;width:12px;height:12px;background:#fff;border-top:1px solid #eadfce;border-left:1px solid #eadfce;transform:rotate(45deg)}
+.contact-link{direction:ltr;display:flex;align-items:center;justify-content:center;gap:10px;padding:11px 16px;border-radius:999px;color:#fff;font-weight:700;font-size:1rem;line-height:1.2;transition:transform .15s,filter .15s;animation:cUp .35s ease backwards}
+.contact-link:nth-child(1){animation-delay:.05s}
+.contact-link:nth-child(2){animation-delay:.12s}
+.contact-link:nth-child(3){animation-delay:.19s}
+.contact-link:hover{transform:translateY(-2px);filter:brightness(1.08)}
+.contact-link.facebook{background:#1877f2}
+.contact-link.instagram{background:linear-gradient(45deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888)}
+.contact-link.whatsapp{background:#25d366}
+@keyframes cPop{from{opacity:0;transform:translateY(-8px) scale(.94)}to{opacity:1;transform:none}}
+@keyframes cUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.contact-pop,.contact-link{animation:none}}
+`;
+
 export default function Header() {
   const router = useRouter();
   const [q, setQ] = useState('');
@@ -59,6 +74,7 @@ export default function Header() {
   const [open, setOpen] = useState(false);
   const [contact, setContact] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
+  const contactRef = useRef<HTMLDivElement>(null);
 
   const results = useMemo(() => {
     const nq = normalize(q);
@@ -69,17 +85,16 @@ export default function Header() {
   useEffect(() => {
     const onDown = (e: MouseEvent) => {
       if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) setOpen(false);
+      if (contactRef.current && !contactRef.current.contains(e.target as Node)) setContact(false);
     };
-    document.addEventListener('mousedown', onDown);
-    return () => document.removeEventListener('mousedown', onDown);
-  }, []);
-
-  useEffect(() => {
-    if (!contact) return;
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setContact(false); };
+    document.addEventListener('mousedown', onDown);
     document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [contact]);
+    return () => {
+      document.removeEventListener('mousedown', onDown);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, []);
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -89,6 +104,7 @@ export default function Header() {
 
   return (
     <header className="header">
+      <style>{CONTACT_CSS}</style>
       <div className="container header-main">
         <button type="button" className="icon-btn menu-btn" onClick={() => setMenu(!menu)} aria-label="القائمة" aria-expanded={menu}>☰</button>
         <Link href="/" className="logo" aria-label={SITE.name}>
@@ -132,7 +148,19 @@ export default function Header() {
           )}
         </div>
         <div className="header-actions">
-          <button type="button" className="btn btn-primary btn-sm contact-btn" onClick={() => setContact(true)}>تواصل معنا</button>
+          <div className="contact-wrap" ref={contactRef}>
+            <button type="button" className="btn btn-primary btn-sm contact-btn" onClick={() => setContact(!contact)} aria-expanded={contact} aria-haspopup="true">تواصل معنا</button>
+            {contact && (
+              <div className="contact-pop" role="menu">
+                {CONTACTS.map((c) => (
+                  <a key={c.key} role="menuitem" href={c.href} target="_blank" rel="noopener noreferrer" className={`contact-link ${c.key}`} onClick={() => setContact(false)}>
+                    {c.icon}
+                    <span>{c.name}</span>
+                  </a>
+                ))}
+              </div>
+            )}
+          </div>
           <CartButton />
         </div>
       </div>
@@ -145,29 +173,6 @@ export default function Header() {
           <Link href="/search?best=1" onClick={() => setMenu(false)}>الأكثر مبيعًا</Link>
         </div>
       </nav>
-
-      {contact && (
-        <div className="contact-overlay" onClick={() => setContact(false)}>
-          <div className="contact-dialog" role="dialog" aria-modal="true" aria-label="تواصل معنا" onClick={(e) => e.stopPropagation()}>
-            <button type="button" className="contact-close" onClick={() => setContact(false)} aria-label="إغلاق">×</button>
-            <h3>تواصل معنا</h3>
-            <p className="muted small">اختار الطريقة الأنسب ليك، ويسعدنا تواصلك معنا</p>
-            <ul className="contact-list">
-              {CONTACTS.map((c) => (
-                <li key={c.key}>
-                  <a href={c.href} target="_blank" rel="noopener noreferrer" className="contact-link" onClick={() => setContact(false)}>
-                    <span className={`contact-ic ${c.key}`}>{c.icon}</span>
-                    <span className="contact-txt">
-                      <strong>{c.name}</strong>
-                      <small>{c.hint}</small>
-                    </span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      )}
     </header>
   );
 }
