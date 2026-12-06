@@ -17,7 +17,6 @@ export default function Header() {
   };
   return (
     <header className="header">
-      <div className="topbar">🚚 توصيل لكل محافظات مصر · 💵 الدفع عند الاستلام{SITE.bundle && <> · 📚 اشترِ {SITE.bundle.minQty.toLocaleString('ar-EG')} كتب وخد خصم {SITE.bundle.percent.toLocaleString('ar-EG')}٪</>}</div>
       <div className="container header-main">
         <button type="button" className="icon-btn menu-btn" onClick={() => setMenu(!menu)} aria-label="القائمة" aria-expanded={menu}>☰</button>
         <Link href="/" className="logo" aria-label={SITE.name}>
