@@ -258,6 +258,23 @@ h2 { font-size: clamp(1.35rem, 3vw, 1.75rem); }
   .footer-grid { grid-template-columns: 1fr; }
 }
 
-
 /* ===== إخفاء شارة الأكثر مبيعًا من فوق الأغلفة ===== */
 .badge { display: none !important; }
+
+/* ===== اقتراحات البحث ===== */
+.search-wrap { position: relative; flex: 1; max-width: var(--search-max, 820px); margin-inline: auto; }
+.search-wrap .search { width: 100%; max-width: none; margin-inline: 0; }
+@media (max-width: 640px) {
+  .search-wrap { order: 3; flex-basis: 100%; max-width: none; }
+}
+.suggest { position: absolute; top: calc(100% + 8px); inset-inline: 0; background: #fff; border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); padding: 12px; z-index: 80; max-height: 70vh; overflow-y: auto; }
+.suggest-title { font-weight: 700; margin: 0 4px 10px; }
+.suggest-item { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 12px; border-radius: 12px; background: var(--paper); margin-bottom: 8px; }
+.suggest-item:hover { background: #f3ead9; }
+.suggest-info { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.suggest-name { font-weight: 700; line-height: 1.4; }
+.suggest-author { color: var(--muted); font-size: .85rem; }
+.suggest-cover { position: relative; width: 44px; aspect-ratio: 2/3; flex-shrink: 0; border-radius: 4px; overflow: hidden; background: #f1e9dc; }
+.suggest-cover .cf-title { font-size: .5rem; }
+.suggest-cover .cf-author, .suggest-cover .cf-brand { display: none; }
+.suggest-empty { text-align: center; color: var(--muted); padding: 14px 8px; margin: 0; }
