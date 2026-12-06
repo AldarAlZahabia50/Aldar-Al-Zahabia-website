@@ -74,9 +74,10 @@ const HEADER_CSS = `
   .header-main .logo{order:1!important;margin-inline-end:auto}
   .header-actions{order:2!important;gap:8px}
   .menu-btn{order:3!important;display:flex!important;align-items:center;justify-content:center;padding:6px;color:var(--maroon)}
-  .search-wrap{order:4!important;flex-basis:100%!important;max-width:none!important}
-  .search input{padding:7px 14px;font-size:.92rem}
-  .search button{padding:0 14px}
+  .search-wrap{order:4!important;flex:0 0 100%!important;width:100%!important;min-width:0!important;max-width:100%!important;margin:0!important}
+  .search{width:100%;max-width:100%;height:36px}
+  .search input{padding:0 14px;font-size:.9rem;line-height:1.2;min-width:0;width:100%}
+  .search button{padding:0 14px;display:flex;align-items:center}
   .contact-pop{width:190px}
 
   .nav{display:block!important;position:fixed;top:0;bottom:0;left:0;width:min(300px,82vw);background:#fff;border:0;z-index:75;transform:translateX(-100%);visibility:hidden;transition:transform .28s ease,visibility 0s .28s;overflow-y:auto;box-shadow:none}
@@ -88,6 +89,8 @@ const HEADER_CSS = `
   .nav-inner a{padding:14px 20px;font-size:1rem;border-bottom:1px solid var(--line)}
   .nav-overlay{display:block;position:fixed;inset:0;background:rgba(20,12,10,.5);opacity:0;pointer-events:none;transition:opacity .25s;z-index:74}
   .nav-overlay.show{opacity:1;pointer-events:auto}
+  .nav{overscroll-behavior:contain}
+  .nav-overlay{touch-action:none}
 }
 `;
 
@@ -123,8 +126,13 @@ export default function Header() {
   }, []);
 
   useEffect(() => {
+    const html = document.documentElement;
+    html.style.overflow = menu ? 'hidden' : '';
     document.body.style.overflow = menu ? 'hidden' : '';
-    return () => { document.body.style.overflow = ''; };
+    return () => {
+      html.style.overflow = '';
+      document.body.style.overflow = '';
+    };
   }, [menu]);
 
   const submit = (e: React.FormEvent) => {
@@ -201,7 +209,7 @@ export default function Header() {
       <div className={`nav-overlay ${menu ? 'show' : ''}`} onClick={() => setMenu(false)} aria-hidden="true" />
       <nav className={`nav ${menu ? 'open' : ''}`} aria-label="التصنيفات">
         <div className="nav-head">
-          <span>التصنيفات</span>
+          <span></span>
           <button type="button" className="nav-close" onClick={() => setMenu(false)} aria-label="إغلاق">×</button>
         </div>
         <div className="container nav-inner">
