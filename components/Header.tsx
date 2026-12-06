@@ -1,11 +1,14 @@
 'use client';
 
+import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { CATEGORIES } from '@/lib/books';
 import { SITE } from '@/lib/site';
 import { CartButton } from './Cart';
+
+const LOGO_SRC = encodeURI('/لوجو الذهبية حديث.png');
 
 export default function Header() {
   const router = useRouter();
@@ -20,8 +23,7 @@ export default function Header() {
       <div className="container header-main">
         <button type="button" className="icon-btn menu-btn" onClick={() => setMenu(!menu)} aria-label="القائمة" aria-expanded={menu}>☰</button>
         <Link href="/" className="logo" aria-label={SITE.name}>
-          <span className="logo-mark">ذ</span>
-          <span className="logo-text">{SITE.name}<small>للنشر والتوزيع</small></span>
+          <Image src={LOGO_SRC} alt={SITE.name} width={578} height={432} quality={100} priority className="logo-img" />
         </Link>
         <form className="search" onSubmit={submit} role="search">
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="ابحث باسم الكتاب أو المؤلف…" aria-label="بحث" />
