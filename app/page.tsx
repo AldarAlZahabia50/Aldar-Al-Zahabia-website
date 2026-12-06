@@ -14,9 +14,7 @@ export default function Home() {
       <section className="hero">
         <div className="container hero-inner">
           <div className="hero-text">
-            <span className="eyebrow">مكتبة {SITE.name}</span>
-            <h1>كل كتاب رحلة…<br />اختار رحلتك الجاية</h1>
-            <p>{BOOKS.length.toLocaleString('ar-EG')} عنوان من روائع الأدب العالمي والعربي والتنمية الذاتية وأمهات الكتب، في طبعات أنيقة توصلك لحد باب البيت.</p>
+            <h1>الدار الذهبية للنشر والتوزيع</h1>
             <div className="hero-cta">
               <Link href="/search?best=1" className="btn btn-gold btn-lg">تسوّق الأكثر مبيعًا</Link>
               <Link href="#categories" className="btn btn-ghost btn-lg">تصفّح التصنيفات</Link>
