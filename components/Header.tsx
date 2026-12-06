@@ -49,7 +49,7 @@ const CONTACTS = [
   },
 ];
 
-const CONTACT_CSS = `
+const HEADER_CSS = `
 .header-actions{display:flex;align-items:center;gap:12px;flex-shrink:0}
 .contact-wrap{position:relative}
 .contact-pop{position:absolute;top:calc(100% + 12px);left:0;z-index:90;width:210px;padding:12px;background:#fff;border:1px solid #eadfce;border-radius:22px;box-shadow:0 18px 44px rgba(36,26,22,.22);display:grid;gap:10px;transform-origin:top left;animation:cPop .25s cubic-bezier(.2,.9,.3,1.15)}
@@ -65,6 +65,30 @@ const CONTACT_CSS = `
 @keyframes cPop{from{opacity:0;transform:translateY(-8px) scale(.94)}to{opacity:1;transform:none}}
 @keyframes cUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.contact-pop,.contact-link{animation:none}}
+
+.nav-head,.nav-overlay{display:none}
+
+@media (max-width:640px){
+  html,body{overflow-x:clip}
+  .header-main{gap:8px 10px!important}
+  .header-main .logo{order:1!important;margin-inline-end:auto}
+  .header-actions{order:2!important;gap:8px}
+  .menu-btn{order:3!important;display:flex!important;align-items:center;justify-content:center;padding:6px;color:var(--maroon)}
+  .search-wrap{order:4!important;flex-basis:100%!important;max-width:none!important}
+  .search input{padding:7px 14px;font-size:.92rem}
+  .search button{padding:0 14px}
+  .contact-pop{width:190px}
+
+  .nav{display:block!important;position:fixed;top:0;bottom:0;left:0;width:min(300px,82vw);background:#fff;border:0;z-index:75;transform:translateX(-100%);visibility:hidden;transition:transform .28s ease,visibility 0s .28s;overflow-y:auto;box-shadow:none}
+  .nav.open{transform:none;visibility:visible;transition:transform .28s ease;box-shadow:10px 0 40px rgba(0,0,0,.25)}
+  .nav-head{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;background:var(--maroon);color:#fff;font-weight:700;font-size:1.05rem}
+  .nav-close{background:none;border:0;color:#fff;font-size:1.7rem;line-height:1;cursor:pointer;padding:0 4px}
+  .nav .container{width:100%!important;margin:0!important}
+  .nav-inner{flex-direction:column;gap:0;padding:4px 0;overflow:visible}
+  .nav-inner a{padding:14px 20px;font-size:1rem;border-bottom:1px solid var(--line)}
+  .nav-overlay{display:block;position:fixed;inset:0;background:rgba(20,12,10,.5);opacity:0;pointer-events:none;transition:opacity .25s;z-index:74}
+  .nav-overlay.show{opacity:1;pointer-events:auto}
+}
 `;
 
 export default function Header() {
@@ -87,7 +111,9 @@ export default function Header() {
       if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) setOpen(false);
       if (contactRef.current && !contactRef.current.contains(e.target as Node)) setContact(false);
     };
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setContact(false); };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') { setContact(false); setMenu(false); }
+    };
     document.addEventListener('mousedown', onDown);
     document.addEventListener('keydown', onKey);
     return () => {
@@ -95,6 +121,11 @@ export default function Header() {
       document.removeEventListener('keydown', onKey);
     };
   }, []);
+
+  useEffect(() => {
+    document.body.style.overflow = menu ? 'hidden' : '';
+    return () => { document.body.style.overflow = ''; };
+  }, [menu]);
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -104,9 +135,11 @@ export default function Header() {
 
   return (
     <header className="header">
-      <style>{CONTACT_CSS}</style>
+      <style>{HEADER_CSS}</style>
       <div className="container header-main">
-        <button type="button" className="icon-btn menu-btn" onClick={() => setMenu(!menu)} aria-label="القائمة" aria-expanded={menu}>☰</button>
+        <button type="button" className="icon-btn menu-btn" onClick={() => setMenu(!menu)} aria-label="القائمة" aria-expanded={menu}>
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+        </button>
         <Link href="/" className="logo" aria-label={SITE.name}>
           <Image src={LOGO_SRC} alt={SITE.name} width={578} height={432} quality={100} priority className="logo-img" />
         </Link>
@@ -164,7 +197,13 @@ export default function Header() {
           <CartButton />
         </div>
       </div>
+
+      <div className={`nav-overlay ${menu ? 'show' : ''}`} onClick={() => setMenu(false)} aria-hidden="true" />
       <nav className={`nav ${menu ? 'open' : ''}`} aria-label="التصنيفات">
+        <div className="nav-head">
+          <span>التصنيفات</span>
+          <button type="button" className="nav-close" onClick={() => setMenu(false)} aria-label="إغلاق">×</button>
+        </div>
         <div className="container nav-inner">
           <Link href="/" onClick={() => setMenu(false)}>الرئيسية</Link>
           {CATEGORIES.map((c) => (
