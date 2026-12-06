@@ -11,11 +11,53 @@ import Cover from './Cover';
 
 const LOGO_SRC = encodeURI('/لوجو الذهبية حديث.png');
 
+const WA_NUMBER = '201055693501';
+const WA_TEXT = encodeURIComponent('مرحبًا، عندي استفسار بخصوص الكتب');
+
+const CONTACTS = [
+  {
+    key: 'facebook',
+    name: 'فيسبوك',
+    hint: 'صفحة الدار الذهبية على فيسبوك',
+    href: 'https://www.facebook.com/AlZahabiabookstore',
+    icon: (
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+        <path d="M22 12a10 10 0 1 0-11.56 9.88v-6.99H7.9V12h2.54V9.8c0-2.5 1.49-3.89 3.77-3.89 1.09 0 2.24.2 2.24.2v2.47h-1.26c-1.24 0-1.63.77-1.63 1.56V12h2.78l-.44 2.89h-2.34v6.99A10 10 0 0 0 22 12z" />
+      </svg>
+    ),
+  },
+  {
+    key: 'instagram',
+    name: 'إنستجرام',
+    hint: 'تابعنا على إنستجرام',
+    href: 'https://www.instagram.com/aldar_alzahabia/',
+    icon: (
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+        <rect x="3" y="3" width="18" height="18" rx="5" />
+        <circle cx="12" cy="12" r="4" />
+        <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
+      </svg>
+    ),
+  },
+  {
+    key: 'whatsapp',
+    name: 'واتساب',
+    hint: 'ابدأ محادثة معنا الآن',
+    href: `https://wa.me/${WA_NUMBER}?text=${WA_TEXT}`,
+    icon: (
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+        <path d="M12.04 2a9.93 9.93 0 0 0-8.5 15.04L2 22l5.1-1.5A9.94 9.94 0 1 0 12.04 2zm0 18.2a8.2 8.2 0 0 1-4.18-1.14l-.3-.18-3.03.89.9-2.95-.2-.31a8.2 8.2 0 1 1 6.81 3.69zm4.5-6.14c-.25-.12-1.46-.72-1.69-.8-.23-.08-.39-.12-.56.12-.16.25-.64.8-.78.97-.14.16-.29.18-.54.06-.25-.12-1.05-.39-2-1.24-.74-.66-1.24-1.47-1.38-1.72-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.12-.14.16-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.35-.77-1.85-.2-.48-.4-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.23.25-.86.84-.86 2.05 0 1.2.88 2.37 1 2.54.12.16 1.73 2.64 4.2 3.7.59.25 1.05.4 1.41.52.59.19 1.13.16 1.55.1.47-.07 1.46-.6 1.66-1.17.2-.58.2-1.07.14-1.17-.06-.1-.23-.16-.48-.29z" />
+      </svg>
+    ),
+  },
+];
+
 export default function Header() {
   const router = useRouter();
   const [q, setQ] = useState('');
   const [menu, setMenu] = useState(false);
   const [open, setOpen] = useState(false);
+  const [contact, setContact] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
 
   const results = useMemo(() => {
@@ -31,6 +73,13 @@ export default function Header() {
     document.addEventListener('mousedown', onDown);
     return () => document.removeEventListener('mousedown', onDown);
   }, []);
+
+  useEffect(() => {
+    if (!contact) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setContact(false); };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [contact]);
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -82,7 +131,10 @@ export default function Header() {
             </div>
           )}
         </div>
-        <CartButton />
+        <div className="header-actions">
+          <button type="button" className="btn btn-primary btn-sm contact-btn" onClick={() => setContact(true)}>تواصل معنا</button>
+          <CartButton />
+        </div>
       </div>
       <nav className={`nav ${menu ? 'open' : ''}`} aria-label="التصنيفات">
         <div className="container nav-inner">
@@ -93,6 +145,29 @@ export default function Header() {
           <Link href="/search?best=1" onClick={() => setMenu(false)}>الأكثر مبيعًا</Link>
         </div>
       </nav>
+
+      {contact && (
+        <div className="contact-overlay" onClick={() => setContact(false)}>
+          <div className="contact-dialog" role="dialog" aria-modal="true" aria-label="تواصل معنا" onClick={(e) => e.stopPropagation()}>
+            <button type="button" className="contact-close" onClick={() => setContact(false)} aria-label="إغلاق">×</button>
+            <h3>تواصل معنا</h3>
+            <p className="muted small">اختار الطريقة الأنسب ليك، ويسعدنا تواصلك معنا</p>
+            <ul className="contact-list">
+              {CONTACTS.map((c) => (
+                <li key={c.key}>
+                  <a href={c.href} target="_blank" rel="noopener noreferrer" className="contact-link" onClick={() => setContact(false)}>
+                    <span className={`contact-ic ${c.key}`}>{c.icon}</span>
+                    <span className="contact-txt">
+                      <strong>{c.name}</strong>
+                      <small>{c.hint}</small>
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      )}
     </header>
   );
 }
