@@ -51,10 +51,17 @@ const CONTACTS = [
 
 const HEADER_CSS = `
 .header-actions{display:flex;align-items:center;gap:12px;flex-shrink:0}
-.contact-wrap{position:relative}
-.contact-pop{position:absolute;top:calc(100% + 12px);left:0;z-index:90;width:210px;padding:12px;background:#fff;border:1px solid #eadfce;border-radius:22px;box-shadow:0 18px 44px rgba(36,26,22,.22);display:grid;gap:10px;transform-origin:top left;animation:cPop .25s cubic-bezier(.2,.9,.3,1.15)}
-.contact-pop::before{content:"";position:absolute;top:-7px;left:34px;width:12px;height:12px;background:#fff;border-top:1px solid #eadfce;border-left:1px solid #eadfce;transform:rotate(45deg)}
-.contact-link{direction:ltr;display:flex;align-items:center;justify-content:center;gap:10px;padding:11px 16px;border-radius:999px;color:#fff;font-weight:700;font-size:1rem;line-height:1.2;transition:transform .15s,filter .15s;animation:cUp .35s ease backwards}
+
+.cm-overlay{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(20,12,10,.65);animation:cFade .2s ease}
+.cm-dialog{position:relative;width:min(400px,100%);max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow-y:auto;background:#fff;border-radius:18px;padding:40px 24px 24px;box-shadow:0 24px 60px rgba(0,0,0,.35);text-align:center;animation:cPop .28s cubic-bezier(.2,.9,.3,1.15)}
+.cm-close{position:absolute;top:10px;left:12px;width:34px;height:34px;border:0;border-radius:50%;background:transparent;color:#555;font-size:1.6rem;line-height:1;cursor:pointer;display:grid;place-items:center}
+.cm-close:hover{background:#f3ead9}
+.cm-title{margin:0 0 8px;font-size:1.6rem;color:var(--maroon-d);line-height:1.3}
+.cm-sub{margin:0 0 22px;color:var(--muted);font-size:.95rem;line-height:1.7}
+.cm-list{display:grid;gap:12px}
+.cm-skip{display:inline-block;margin-top:18px;background:none;border:0;padding:4px 8px;font:inherit;font-size:.9rem;color:var(--maroon-d);text-decoration:underline;cursor:pointer}
+
+.contact-link{width:100%;border:0;direction:ltr;display:flex;align-items:center;justify-content:center;gap:10px;padding:13px 16px;border-radius:999px;color:#fff;font-weight:700;font-size:1rem;line-height:1.2;transition:transform .15s,filter .15s;animation:cUp .35s ease backwards}
 .contact-link:nth-child(1){animation-delay:.05s}
 .contact-link:nth-child(2){animation-delay:.12s}
 .contact-link:nth-child(3){animation-delay:.19s}
@@ -62,9 +69,11 @@ const HEADER_CSS = `
 .contact-link.facebook{background:#1877f2}
 .contact-link.instagram{background:linear-gradient(45deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888)}
 .contact-link.whatsapp{background:#25d366}
-@keyframes cPop{from{opacity:0;transform:translateY(-8px) scale(.94)}to{opacity:1;transform:none}}
+
+@keyframes cFade{from{opacity:0}to{opacity:1}}
+@keyframes cPop{from{opacity:0;transform:translateY(12px) scale(.94)}to{opacity:1;transform:none}}
 @keyframes cUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){.contact-pop,.contact-link{animation:none}}
+@media (prefers-reduced-motion:reduce){.cm-overlay,.cm-dialog,.contact-link{animation:none}}
 
 .nav-head,.nav-overlay{display:none}
 
@@ -78,7 +87,8 @@ const HEADER_CSS = `
   .search{width:100%;max-width:100%;height:36px}
   .search input{padding:0 14px;font-size:.9rem;line-height:1.2;min-width:0;width:100%}
   .search button{padding:0 14px;display:flex;align-items:center}
-  .contact-pop{width:190px}
+  .cm-dialog{padding:38px 18px 20px}
+  .cm-title{font-size:1.4rem}
 
   .nav{display:block!important;position:fixed;top:0;bottom:0;left:0;width:min(300px,82vw);background:#fff;border:0;z-index:75;transform:translateX(-100%);visibility:hidden;transition:transform .28s ease,visibility 0s .28s;overflow-y:auto;box-shadow:none}
   .nav.open{transform:none;visibility:visible;transition:transform .28s ease;box-shadow:10px 0 40px rgba(0,0,0,.25)}
@@ -101,7 +111,6 @@ export default function Header() {
   const [open, setOpen] = useState(false);
   const [contact, setContact] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
-  const contactRef = useRef<HTMLDivElement>(null);
 
   const results = useMemo(() => {
     const nq = normalize(q);
@@ -112,7 +121,6 @@ export default function Header() {
   useEffect(() => {
     const onDown = (e: MouseEvent) => {
       if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) setOpen(false);
-      if (contactRef.current && !contactRef.current.contains(e.target as Node)) setContact(false);
     };
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') { setContact(false); setMenu(false); }
@@ -126,14 +134,15 @@ export default function Header() {
   }, []);
 
   useEffect(() => {
+    const lock = menu || contact;
     const html = document.documentElement;
-    html.style.overflow = menu ? 'hidden' : '';
-    document.body.style.overflow = menu ? 'hidden' : '';
+    html.style.overflow = lock ? 'hidden' : '';
+    document.body.style.overflow = lock ? 'hidden' : '';
     return () => {
       html.style.overflow = '';
       document.body.style.overflow = '';
     };
-  }, [menu]);
+  }, [menu, contact]);
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -189,22 +198,29 @@ export default function Header() {
           )}
         </div>
         <div className="header-actions">
-          <div className="contact-wrap" ref={contactRef}>
-            <button type="button" className="btn btn-primary btn-sm contact-btn" onClick={() => setContact(!contact)} aria-expanded={contact} aria-haspopup="true">تواصل معنا</button>
-            {contact && (
-              <div className="contact-pop" role="menu">
-                {CONTACTS.map((c) => (
-                  <a key={c.key} role="menuitem" href={c.href} target="_blank" rel="noopener noreferrer" className={`contact-link ${c.key}`} onClick={() => setContact(false)}>
-                    {c.icon}
-                    <span>{c.name}</span>
-                  </a>
-                ))}
-              </div>
-            )}
-          </div>
+          <button type="button" className="btn btn-primary btn-sm contact-btn" onClick={() => setContact(true)} aria-haspopup="dialog">تواصل معنا</button>
           <CartButton />
         </div>
       </div>
+
+      {contact && (
+        <div className="cm-overlay" onClick={(e) => { if (e.target === e.currentTarget) setContact(false); }}>
+          <div className="cm-dialog" role="dialog" aria-modal="true" aria-labelledby="cm-title">
+            <button type="button" className="cm-close" onClick={() => setContact(false)} aria-label="إغلاق">×</button>
+            <h3 className="cm-title" id="cm-title">تواصل معنا</h3>
+            <p className="cm-sub">اختار الطريقة الأنسب لك وهنكون سعداء بالرد عليك</p>
+            <div className="cm-list">
+              {CONTACTS.map((c) => (
+                <a key={c.key} href={c.href} target="_blank" rel="noopener noreferrer" className={`contact-link ${c.key}`} onClick={() => setContact(false)}>
+                  {c.icon}
+                  <span>{c.name}</span>
+                </a>
+              ))}
+            </div>
+            <button type="button" className="cm-skip" onClick={() => setContact(false)}>متابعة التصفح</button>
+          </div>
+        </div>
+      )}
 
       <div className={`nav-overlay ${menu ? 'show' : ''}`} onClick={() => setMenu(false)} aria-hidden="true" />
       <nav className={`nav ${menu ? 'open' : ''}`} aria-label="التصنيفات">
