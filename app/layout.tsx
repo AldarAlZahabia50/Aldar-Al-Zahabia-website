@@ -29,7 +29,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <footer className="footer">
             <div className="container footer-grid">
               <div>
-                <div className="logo footer-logo"><span className="logo-text">{SITE.name} للنشر والتوزيع</span></div>
+                <div className="logo footer-logo"><span className="logo-text" style={{ fontSize: '2.43rem' }}>{SITE.name} للنشر والتوزيع</span></div>
                 <p className="muted">15 شارع الجمهورية - عابدين - القاهرة</p>
               </div>
               <div>
