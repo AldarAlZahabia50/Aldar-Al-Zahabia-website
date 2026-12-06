@@ -257,3 +257,7 @@ h2 { font-size: clamp(1.35rem, 3vw, 1.75rem); }
   .offer { padding: 24px; }
   .footer-grid { grid-template-columns: 1fr; }
 }
+
+
+/* ===== إخفاء شارة الأكثر مبيعًا من فوق الأغلفة ===== */
+.badge { display: none !important; }
