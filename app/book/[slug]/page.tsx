@@ -67,7 +67,7 @@ export default async function BookPage({ params }: { params: Promise<{ slug: str
           </section>
         </div>
       </div>
-      <BookRow title="ممكن يعجبك كمان" books={related(book, 10)} />
+      <BookRow title="إصدارات أخرى قد تعجبك" books={related(book, 10)} />
     </div>
   );
 }
