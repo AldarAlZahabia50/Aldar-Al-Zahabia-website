@@ -4,7 +4,7 @@ import BookCard, { BookRow } from '@/components/BookCard';
 import { BOOKS, CATEGORIES, bestsellers, booksIn } from '@/lib/books';
 import { SITE } from '@/lib/site';
 
-const HERO_IDS = [10, 1, 11, 6, 27];
+const HERO_IDS = [1, 9, 8, 27, 7];
 
 export default function Home() {
   const hero = HERO_IDS.map((id) => BOOKS.find((b) => b.id === id)!).filter((b) => b?.cover);
