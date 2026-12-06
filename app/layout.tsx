@@ -29,8 +29,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <footer className="footer">
             <div className="container footer-grid">
               <div>
-                <div className="logo footer-logo"><span className="logo-mark">ذ</span><span className="logo-text">{SITE.name}<small>للنشر والتوزيع</small></span></div>
-                <p className="muted">{SITE.tagline}. ترجمات مختارة وطبعات أنيقة لأمهات الكتب.</p>
+                <div className="logo footer-logo"><span className="logo-text">{SITE.name} للنشر والتوزيع</span></div>
+                <p className="muted">15 شارع الجمهورية - عابدين - القاهرة</p>
               </div>
               <div>
                 <h3>التصنيفات</h3>
