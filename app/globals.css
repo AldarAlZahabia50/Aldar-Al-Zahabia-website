@@ -236,3 +236,21 @@ h2 { font-size: clamp(1.35rem, 3vw, 1.75rem); }
   .offer { padding: 24px; }
   .footer-grid { grid-template-columns: 1fr; }
 }
+
+
+/* ===== اللون الذهبي الجديد ===== */
+:root {
+  --maroon: #9b7c45;
+  --maroon-d: #6b5429;
+}
+.hero {
+  background:
+    radial-gradient(1000px 400px at 85% 0%, #b8975a 0%, transparent 60%),
+    linear-gradient(135deg, var(--maroon-d), var(--maroon));
+}
+.hero p, .hero .eyebrow, .hero .trust { color: #fff; }
+.hero .btn-gold { background: #fff; color: #6b5429; }
+.hero .btn-gold:hover { background: #f3e3bd; }
+.cf-title { color: #fff; }
+.cf-brand { color: var(--gold-l); }
+.cover-fallback { border-color: var(--gold-l); }
