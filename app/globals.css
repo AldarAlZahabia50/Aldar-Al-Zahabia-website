@@ -278,3 +278,33 @@ h2 { font-size: clamp(1.35rem, 3vw, 1.75rem); }
 .suggest-cover .cf-title { font-size: .5rem; }
 .suggest-cover .cf-author, .suggest-cover .cf-brand { display: none; }
 .suggest-empty { text-align: center; color: var(--muted); padding: 14px 8px; margin: 0; }
+
+
+/* ===== زرار وصفحة تواصل معنا ===== */
+.header-actions { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+.contact-overlay { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 16px; background: rgba(20,12,10,.5); backdrop-filter: blur(3px); animation: cFade .2s ease; }
+.contact-dialog { position: relative; width: min(380px, 100%); background: #fff; border-radius: 22px; padding: 30px 22px 22px; box-shadow: 0 24px 60px rgba(0,0,0,.3); text-align: center; animation: cPop .3s cubic-bezier(.2,.9,.3,1.15); }
+.contact-dialog h3 { margin: 0 0 4px; font-size: 1.45rem; color: var(--maroon-d); }
+.contact-dialog > p { margin: 0 0 20px; }
+.contact-close { position: absolute; top: 10px; left: 12px; width: 34px; height: 34px; border: 0; border-radius: 50%; background: var(--paper); color: var(--ink); font-size: 1.4rem; line-height: 1; cursor: pointer; }
+.contact-close:hover { background: #f3ead9; }
+.contact-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.contact-list li { animation: cUp .4s ease both; }
+.contact-list li:nth-child(1) { animation-delay: .08s; }
+.contact-list li:nth-child(2) { animation-delay: .16s; }
+.contact-list li:nth-child(3) { animation-delay: .24s; }
+.contact-link { display: flex; align-items: center; gap: 14px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); text-align: start; transition: .15s; }
+.contact-link:hover { border-color: var(--gold); transform: translateY(-2px); box-shadow: var(--shadow); }
+.contact-ic { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; color: #fff; flex-shrink: 0; }
+.contact-ic.facebook { background: #1877f2; }
+.contact-ic.instagram { background: radial-gradient(circle at 30% 107%, #fdf497 0%, #fdf497 5%, #fd5949 45%, #d6249f 60%, #285aeb 90%); }
+.contact-ic.whatsapp { background: #25d366; }
+.contact-txt { display: flex; flex-direction: column; line-height: 1.4; }
+.contact-txt strong { font-size: 1.02rem; }
+.contact-txt small { color: var(--muted); }
+@keyframes cFade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes cPop { from { opacity: 0; transform: translateY(16px) scale(.94); } to { opacity: 1; transform: none; } }
+@keyframes cUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .contact-overlay, .contact-dialog, .contact-list li { animation: none; }
+}
