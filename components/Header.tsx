@@ -208,7 +208,7 @@ export default function Header() {
           <div className="cm-dialog" role="dialog" aria-modal="true" aria-labelledby="cm-title">
             <button type="button" className="cm-close" onClick={() => setContact(false)} aria-label="إغلاق">×</button>
             <h3 className="cm-title" id="cm-title">تواصل معنا</h3>
-            <p className="cm-sub">اختار الطريقة الأنسب لك وهنكون سعداء بالرد عليك</p>
+            <p className="cm-sub">اختار الطريقة الأنسب لك وسنكون سعداء بالرد عليك</p>
             <div className="cm-list">
               {CONTACTS.map((c) => (
                 <a key={c.key} href={c.href} target="_blank" rel="noopener noreferrer" className={`contact-link ${c.key}`} onClick={() => setContact(false)}>
