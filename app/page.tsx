@@ -15,6 +15,7 @@ export default function Home() {
         <div className="container hero-inner">
           <div className="hero-text">
             <h1>الدار الذهبية للنشر والتوزيع</h1>
+            <p>من أول صفحة، تبدأ رحلة أخرى. نختار لكم كتبًا تُلهم الفكر، وتفتح نوافذ على عوالم جديدة.</p>
             <div className="hero-cta">
               <Link href="/search?best=1" className="btn btn-gold btn-lg">تسوّق الأكثر مبيعًا</Link>
               <Link href="#categories" className="btn btn-ghost btn-lg">تصفّح التصنيفات</Link>
