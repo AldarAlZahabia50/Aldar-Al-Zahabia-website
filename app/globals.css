@@ -308,3 +308,12 @@ h2 { font-size: clamp(1.35rem, 3vw, 1.75rem); }
 @media (prefers-reduced-motion: reduce) {
   .contact-overlay, .contact-dialog, .contact-list li { animation: none; }
 }
+
+/* ===== برواز الكتاب ===== */
+.card { background: #ede9df; padding: 10px; }
+.card-cover { border-radius: 8px; overflow: hidden; background: #fff; }
+.card-body { padding: 12px 4px 2px; }
+@media (max-width: 640px) {
+  .card { padding: 8px; }
+  .card-body { padding: 10px 2px 2px; }
+}
