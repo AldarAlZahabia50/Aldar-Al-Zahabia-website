@@ -182,12 +182,12 @@ export default function Header({ books, categories }: { books: Book[]; categorie
               {results.length > 0 ? (
                 results.map((b) => (
                   <Link key={b.id} href={`/book/${b.slug}`} className="suggest-item" onClick={() => setOpen(false)}>
+                    <span className="suggest-cover">
+                      <Cover src={b.cover} title={b.title} author={b.author} sizes="44px" />
+                    </span>
                     <span className="suggest-info">
                       <span className="suggest-name">{b.title}</span>
                       <span className="suggest-author">{b.author}</span>
-                    </span>
-                    <span className="suggest-cover">
-                      <Cover src={b.cover} title={b.title} author={b.author} sizes="44px" />
                     </span>
                   </Link>
                 ))
