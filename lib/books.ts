@@ -1,4 +1,4 @@
-import data from '@/data/books.json';
+import localData from '@/data/books.json';
 
 export type Book = {
   id: number;
@@ -13,20 +13,24 @@ export type Book = {
   price: number | null;
 };
 
-export const BOOKS = data as Book[];
+export type Category = { id: number; slug: string; name: string; blurb: string; icon: string };
 
-export const CATEGORIES = [
-  { slug: 'world-novels', name: 'روايات عالمية', blurb: 'دوستويفسكي وتولستوي وهوجو وكافكا وأورويل… كلاسيكيات غيّرت الأدب.', icon: '🌍' },
-  { slug: 'bilingual-novels', name: 'روايات (عربي-إنجليزي)', blurb: 'اقرأ وتعلّم: النص العربي والإنجليزي جنبًا إلى جنب.', icon: '🔤' },
-  { slug: 'arabic-literature', name: 'أدب عربي', blurb: 'المنفلوطي وطه حسين والعقاد وابن حزم… جمال اللغة العربية.', icon: '🖋️' },
-  { slug: 'self-development', name: 'تنمية ذاتية وعلم نفس', blurb: 'نابليون هيل، غوستاف لوبون، أدلر… افهم نفسك وطوّرها.', icon: '🧠' },
-  { slug: 'religious', name: 'كتب دينية', blurb: 'أمهات الكتب: الصحيحان، الموطأ، السيرة، الإحياء.', icon: '📿' },
-] as const;
+// التصنيفات الافتراضية: بتتستخدم بس لو Supabase مش متاح. التصنيفات الفعلية بتتدار من لوحة التحكم.
+export const DEFAULT_CATEGORIES: Category[] = [
+  { id: 1, slug: 'world-novels', name: 'روايات عالمية', blurb: 'دوستويفسكي وتولستوي وهوجو وكافكا وأورويل… كلاسيكيات غيّرت الأدب.', icon: '🌍' },
+  { id: 2, slug: 'bilingual-novels', name: 'روايات (عربي-إنجليزي)', blurb: 'اقرأ وتعلّم: النص العربي والإنجليزي جنبًا إلى جنب.', icon: '🔤' },
+  { id: 3, slug: 'arabic-literature', name: 'أدب عربي', blurb: 'المنفلوطي وطه حسين والعقاد وابن حزم… جمال اللغة العربية.', icon: '🖋️' },
+  { id: 4, slug: 'self-development', name: 'تنمية ذاتية وعلم نفس', blurb: 'نابليون هيل، غوستاف لوبون، أدلر… افهم نفسك وطوّرها.', icon: '🧠' },
+  { id: 5, slug: 'religious', name: 'كتب دينية', blurb: 'أمهات الكتب: الصحيحان، الموطأ، السيرة، الإحياء.', icon: '📿' },
+];
 
-export const getCategory = (slug: string) => CATEGORIES.find((c) => c.slug === slug);
-export const booksIn = (slug: string) => BOOKS.filter((b) => b.categorySlug === slug);
-export const getBook = (slug: string) => BOOKS.find((b) => b.slug === slug);
-export const bestsellers = () => BOOKS.filter((b) => b.bestseller);
+export const getCategory = (categories: Category[], slug: string) => categories.find((c) => c.slug === slug);
+export const booksIn = (books: Book[], slug: string) => books.filter((b) => b.categorySlug === slug);
+export const getBook = (books: Book[], slug: string) => books.find((b) => b.slug === slug);
+export const bestsellers = (books: Book[]) => books.filter((b) => b.bestseller);
+
+/** نسخة خفيفة من الكتب (من غير النبذة) تتبعت للمتصفح في البحث والهيدر. */
+export const slim = (books: Book[]): Book[] => books.map((b) => ({ ...b, description: '' }));
 
 /** Arabic-insensitive normalisation for search (hamza/alef forms, ta marbuta, ya, tashkeel). */
 export function normalize(s: string) {
@@ -41,8 +45,65 @@ export function normalize(s: string) {
     .trim();
 }
 
-export function related(book: Book, n = 6) {
-  const sameAuthor = BOOKS.filter((b) => b.id !== book.id && normalize(b.author) === normalize(book.author));
-  const sameCat = BOOKS.filter((b) => b.id !== book.id && b.categorySlug === book.categorySlug && !sameAuthor.includes(b));
+export function related(books: Book[], book: Book, n = 6) {
+  const sameAuthor = books.filter((b) => b.id !== book.id && normalize(b.author) === normalize(book.author));
+  const sameCat = books.filter((b) => b.id !== book.id && b.categorySlug === book.categorySlug && !sameAuthor.includes(b));
   return [...sameAuthor, ...sameCat].slice(0, n);
+}
+
+// ───────── مصدر البيانات: Supabase (لوحة التحكم) ─────────
+// لو الربط مش مظبوط أو Supabase مش بيرد، الموقع بيرجع تلقائيًا لملف data/books.json والتصنيفات الافتراضية.
+type Row = {
+  id: number;
+  title: string;
+  author: string | null;
+  price: number | string | null;
+  description: string | null;
+  cover_url: string | null;
+  is_bestseller: boolean | null;
+  categories: { slug: string; name: string } | null;
+};
+
+type CatRow = { id: number; slug: string; name: string; blurb: string | null; icon: string | null };
+
+const LOCAL = localData as Book[];
+
+function fromRow(r: Row): Book {
+  return {
+    id: r.id,
+    slug: String(r.id),
+    title: r.title,
+    author: r.author ?? '',
+    category: r.categories?.name ?? '',
+    categorySlug: r.categories?.slug ?? '',
+    bestseller: !!r.is_bestseller,
+    description: r.description ?? '',
+    cover: r.cover_url || null,
+    price: r.price === null || r.price === '' || r.price === undefined ? null : Number(r.price),
+  };
+}
+
+async function sb<T>(path: string): Promise<T | null> {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  if (!url || !key) return null;
+  try {
+    const res = await fetch(`${url}/rest/v1/${path}`, { headers: { apikey: key }, next: { revalidate: 60 } });
+    if (!res.ok) return null;
+    return (await res.json()) as T;
+  } catch {
+    return null;
+  }
+}
+
+export async function getBooks(): Promise<Book[]> {
+  const rows = await sb<Row[]>('books?select=*,categories(slug,name)&order=id.asc&limit=5000');
+  if (!Array.isArray(rows) || rows.length === 0) return LOCAL;
+  return rows.map(fromRow);
+}
+
+export async function getCategories(): Promise<Category[]> {
+  const rows = await sb<CatRow[]>('categories?select=*&order=sort_order.asc,id.asc');
+  if (!Array.isArray(rows) || rows.length === 0) return DEFAULT_CATEGORIES;
+  return rows.map((r) => ({ id: r.id, slug: r.slug, name: r.name, blurb: r.blurb ?? '', icon: r.icon || '📚' }));
 }

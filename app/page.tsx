@@ -1,14 +1,17 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import BookCard, { BookRow } from '@/components/BookCard';
-import { BOOKS, CATEGORIES, bestsellers, booksIn } from '@/lib/books';
+import { bestsellers, booksIn, getBooks, getCategories } from '@/lib/books';
 import { SITE } from '@/lib/site';
 
 const HERO_IDS = [1, 9, 8, 27, 7];
 
-export default function Home() {
+export const revalidate = 60;
+
+export default async function Home() {
+  const [BOOKS, CATEGORIES] = await Promise.all([getBooks(), getCategories()]);
   const hero = HERO_IDS.map((id) => BOOKS.find((b) => b.id === id)!).filter((b) => b?.cover);
-  const best = bestsellers();
+  const best = bestsellers(BOOKS);
   return (
     <>
       <section className="hero">
@@ -44,7 +47,7 @@ export default function Home() {
               <Link key={c.slug} href={`/category/${c.slug}`} className="cat">
                 <span className="cat-icon">{c.icon}</span>
                 <b>{c.name}</b>
-                <small>{booksIn(c.slug).length.toLocaleString('ar-EG')} كتاب</small>
+                <small>{booksIn(BOOKS, c.slug).length.toLocaleString('ar-EG')} كتاب</small>
               </Link>
             ))}
           </div>
@@ -72,7 +75,7 @@ export default function Home() {
         )}
 
         {CATEGORIES.map((c) => (
-          <BookRow key={c.slug} title={c.name} href={`/category/${c.slug}`} books={booksIn(c.slug).slice(0, 12)} />
+          <BookRow key={c.slug} title={c.name} href={`/category/${c.slug}`} books={booksIn(BOOKS, c.slug).slice(0, 12)} />
         ))}
 
         <section className="section authors">

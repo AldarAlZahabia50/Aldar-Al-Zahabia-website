@@ -4,7 +4,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { BOOKS, CATEGORIES, normalize } from '@/lib/books';
+import { normalize, type Book, type Category } from '@/lib/books';
 import { SITE } from '@/lib/site';
 import { CartButton } from './Cart';
 import Cover from './Cover';
@@ -104,7 +104,7 @@ const HEADER_CSS = `
 }
 `;
 
-export default function Header() {
+export default function Header({ books, categories }: { books: Book[]; categories: Category[] }) {
   const router = useRouter();
   const [q, setQ] = useState('');
   const [menu, setMenu] = useState(false);
@@ -115,8 +115,8 @@ export default function Header() {
   const results = useMemo(() => {
     const nq = normalize(q);
     if (!nq) return [];
-    return BOOKS.filter((b) => normalize(b.title).includes(nq) || normalize(b.author).includes(nq)).slice(0, 6);
-  }, [q]);
+    return books.filter((b) => normalize(b.title).includes(nq) || normalize(b.author).includes(nq)).slice(0, 6);
+  }, [q, books]);
 
   useEffect(() => {
     const onDown = (e: MouseEvent) => {
@@ -230,7 +230,7 @@ export default function Header() {
         </div>
         <div className="container nav-inner">
           <Link href="/" onClick={() => setMenu(false)}>الرئيسية</Link>
-          {CATEGORIES.map((c) => (
+          {categories.map((c) => (
             <Link key={c.slug} href={`/category/${c.slug}`} onClick={() => setMenu(false)}>{c.name}</Link>
           ))}
           <Link href="/search?best=1" onClick={() => setMenu(false)}>الأكثر مبيعًا</Link>

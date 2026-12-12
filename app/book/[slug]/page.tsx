@@ -4,14 +4,14 @@ import type { Metadata } from 'next';
 import Cover from '@/components/Cover';
 import { AddToCart } from '@/components/Cart';
 import { BookRow } from '@/components/BookCard';
-import { BOOKS, getBook, related } from '@/lib/books';
+import { getBooks, getBook, related } from '@/lib/books';
 import { SITE } from '@/lib/site';
 
-export const dynamicParams = false;
-export const generateStaticParams = () => BOOKS.map((b) => ({ slug: b.slug }));
+export const revalidate = 60;
+export const generateStaticParams = async () => (await getBooks()).map((b) => ({ slug: b.slug }));
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
-  const b = getBook((await params).slug);
+  const b = getBook(await getBooks(), (await params).slug);
   if (!b) return {};
   return {
     title: `${b.title} - ${b.author}`,
@@ -21,7 +21,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 }
 
 export default async function BookPage({ params }: { params: Promise<{ slug: string }> }) {
-  const book = getBook((await params).slug);
+  const books = await getBooks();
+  const book = getBook(books, (await params).slug);
   if (!book) notFound();
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -67,7 +68,7 @@ export default async function BookPage({ params }: { params: Promise<{ slug: str
           </section>
         </div>
       </div>
-      <BookRow title="إصدارات أخرى قد تعجبك" books={related(book, 10)} />
+      <BookRow title="إصدارات أخرى قد تعجبك" books={related(books, book, 10)} />
     </div>
   );
 }

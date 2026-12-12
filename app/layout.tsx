@@ -3,7 +3,7 @@ import { Amiri, IBM_Plex_Sans_Arabic } from 'next/font/google';
 import Link from 'next/link';
 import Header from '@/components/Header';
 import { CartProvider } from '@/components/Cart';
-import { CATEGORIES } from '@/lib/books';
+import { getBooks, getCategories, slim } from '@/lib/books';
 import { SITE } from '@/lib/site';
 import './globals.css';
 
@@ -19,12 +19,13 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = { themeColor: '#7a1f2b' };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const [books, categories] = await Promise.all([getBooks(), getCategories()]);
   return (
     <html lang="ar" dir="rtl" className={`${amiri.variable} ${plex.variable}`}>
       <body>
         <CartProvider>
-          <Header />
+          <Header books={slim(books)} categories={categories} />
           <main>{children}</main>
           <footer className="footer">
             <div className="container footer-grid">
@@ -34,7 +35,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               </div>
               <div>
                 <h3>التصنيفات</h3>
-                <ul>{CATEGORIES.map((c) => <li key={c.slug}><Link href={`/category/${c.slug}`}>{c.name}</Link></li>)}</ul>
+                <ul>{categories.map((c) => <li key={c.slug}><Link href={`/category/${c.slug}`}>{c.name}</Link></li>)}</ul>
               </div>
               <div>
                 <h3>خدمة العملاء</h3>

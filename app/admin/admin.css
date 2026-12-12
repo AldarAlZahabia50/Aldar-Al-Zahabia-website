@@ -1,0 +1,53 @@
+.adm { width: min(1100px, 100% - 32px); margin: 28px auto 64px; }
+.adm-narrow { width: min(440px, 100% - 32px); }
+.adm-tabs { display: flex; gap: 6px; border-bottom: 1px solid var(--line); margin-bottom: 18px; }
+.adm-tabs button { font: inherit; font-weight: 700; background: none; border: 0; border-bottom: 3px solid transparent; padding: 10px 22px; cursor: pointer; color: var(--muted); margin-bottom: -1px; }
+.adm-tabs button.on { color: var(--maroon-d); border-bottom-color: var(--gold); }
+.adm-hint { margin: 0; flex: 1 1 260px; font-size: .9rem; }
+.adm-catrow { grid-template-columns: 44px 1fr auto auto; }
+.adm-cicon { font-size: 1.7rem; text-align: center; }
+.adm-sheet-sm { width: min(480px, 100%); }
+.adm-top { display: flex; flex-wrap: wrap; gap: 14px; justify-content: space-between; align-items: flex-end; margin-bottom: 18px; }
+.adm-top h1 { margin: 0; }
+.adm-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.adm-form { display: grid; gap: 14px; margin-top: 18px; }
+.adm label { display: grid; gap: 5px; font-size: .92rem; font-weight: 500; }
+.adm label.check { display: flex; }
+.adm textarea.input { resize: vertical; line-height: 1.7; }
+.adm-note { margin: 0; padding: 10px 14px; border-radius: 10px; background: var(--gold-l); font-size: .92rem; }
+.adm-note.bad { background: #fbe4e1; color: #8a2a20; }
+
+.adm-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.adm-row { display: grid; grid-template-columns: 54px 1fr auto auto auto; gap: 14px; align-items: center; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 14px; }
+.adm-thumb { width: 54px; height: 76px; border-radius: 6px; overflow: hidden; background: var(--paper); border: 1px solid var(--line); display: grid; place-items: center; font-size: .65rem; color: var(--muted); text-align: center; }
+.adm-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.adm-info { display: grid; gap: 2px; min-width: 0; }
+.adm-info b { font-family: var(--f-display), serif; font-size: 1.1rem; }
+.adm-price { font-weight: 700; color: var(--maroon-d); white-space: nowrap; }
+.adm-best { white-space: nowrap; font-weight: 400 !important; }
+.adm-btns { display: flex; gap: 6px; }
+.adm-del { background: #fff; color: #a3321f; border: 1.5px solid #e3b8b1; }
+.adm-del:hover { background: #fbe4e1; }
+
+.adm-modal { position: fixed; inset: 0; z-index: 90; background: rgba(36, 26, 22, .55); display: grid; place-items: start center; overflow-y: auto; padding: 24px 12px; }
+.adm-sheet { width: min(820px, 100%); background: #fff; border-radius: 18px; padding: 24px; box-shadow: var(--shadow); }
+.adm-grid { display: grid; grid-template-columns: 190px 1fr; gap: 24px; margin-top: 8px; }
+.adm-cover { display: grid; gap: 10px; align-content: start; justify-items: center; }
+.adm-cover-box { width: 170px; aspect-ratio: 3 / 4.3; border-radius: 10px; overflow: hidden; background: var(--paper); border: 1px solid var(--line); display: grid; place-items: center; color: var(--muted); font-size: .85rem; }
+.adm-cover-box img { width: 100%; height: 100%; object-fit: cover; }
+.adm-file { cursor: pointer; }
+.adm-link { background: none; border: 0; color: #a3321f; cursor: pointer; font: inherit; font-size: .85rem; text-decoration: underline; }
+.adm-fields { display: grid; gap: 14px; }
+.adm-two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.adm-foot { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
+.adm-foot .btn { padding: 11px 26px; }
+.adm-toast { position: fixed; bottom: 22px; inset-inline: 0; margin-inline: auto; width: max-content; max-width: calc(100% - 32px); z-index: 99; background: var(--ink); color: #fff; padding: 11px 20px; border-radius: 999px; font-size: .92rem; box-shadow: var(--shadow); }
+.adm-toast.bad { background: #8a2a20; }
+
+@media (max-width: 720px) {
+  .adm-row { grid-template-columns: 54px 1fr; }
+  .adm-catrow { grid-template-columns: 44px 1fr; }
+  .adm-price, .adm-best, .adm-btns { grid-column: 2; }
+  .adm-grid { grid-template-columns: 1fr; }
+  .adm-two { grid-template-columns: 1fr; }
+}

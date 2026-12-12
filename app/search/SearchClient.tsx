@@ -3,9 +3,9 @@
 import { useMemo, useState, useEffect } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import BookCard from '@/components/BookCard';
-import { BOOKS, CATEGORIES, normalize } from '@/lib/books';
+import { normalize, type Book, type Category } from '@/lib/books';
 
-export default function SearchClient() {
+export default function SearchClient({ books, categories }: { books: Book[]; categories: Category[] }) {
   const sp = useSearchParams();
   const router = useRouter();
   const [q, setQ] = useState(sp.get('q') ?? '');
@@ -16,14 +16,14 @@ export default function SearchClient() {
 
   const results = useMemo(() => {
     const terms = normalize(q).split(/\s+/).filter(Boolean);
-    return BOOKS.filter((b) => {
+    return books.filter((b) => {
       if (cat && b.categorySlug !== cat) return false;
       if (best && !b.bestseller) return false;
       if (!terms.length) return true;
       const hay = normalize(`${b.title} ${b.author} ${b.category}`);
       return terms.every((t) => hay.includes(t));
     });
-  }, [q, cat, best]);
+  }, [q, cat, best, books]);
 
   const sync = (next: { q?: string; cat?: string; best?: boolean }) => {
     const p = new URLSearchParams();
@@ -44,7 +44,7 @@ export default function SearchClient() {
         <input className="input" value={q} onChange={(e) => { setQ(e.target.value); sync({ q: e.target.value }); }} placeholder="اسم الكتاب أو المؤلف" aria-label="بحث" />
         <select className="input" value={cat} onChange={(e) => { setCat(e.target.value); sync({ cat: e.target.value }); }} aria-label="التصنيف">
           <option value="">كل التصنيفات</option>
-          {CATEGORIES.map((c) => <option key={c.slug} value={c.slug}>{c.name}</option>)}
+          {categories.map((c) => <option key={c.slug} value={c.slug}>{c.name}</option>)}
         </select>
         <label className="check">
           <input type="checkbox" checked={best} onChange={(e) => { setBest(e.target.checked); sync({ best: e.target.checked }); }} /> الأكثر مبيعًا فقط
