@@ -1,133 +1,157 @@
 'use client';
 
-import { useState } from 'react';
+import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import Link from 'next/link';
-import { useCart, money } from '@/components/Cart';
-import Cover from '@/components/Cover';
-import { GOVERNORATES, SITE } from '@/lib/site';
+import type { Book } from '@/lib/books';
+import { SITE } from '@/lib/site';
+import Cover from './Cover';
 
-type Form = { name: string; phone: string; phone2: string; gov: string; city: string; address: string; notes: string };
+export type CartItem = { id: number; slug: string; title: string; author: string; cover: string | null; price: number | null; qty: number };
 
-export default function Checkout() {
-  const { items, count, subtotal, discount, clear } = useCart();
-  const [f, setF] = useState<Form>({ name: '', phone: '', phone2: '', gov: '', city: '', address: '', notes: '' });
-  const [err, setErr] = useState<Partial<Record<keyof Form, string>>>({});
-  const [sent, setSent] = useState(false);
-  const set = (k: keyof Form) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => setF({ ...f, [k]: e.target.value });
+type Ctx = {
+  items: CartItem[];
+  count: number;
+  subtotal: number | null;
+  discount: number;
+  open: boolean;
+  setOpen: (v: boolean) => void;
+  add: (b: Book) => void;
+  setQty: (id: number, qty: number) => void;
+  clear: () => void;
+};
 
-  const validate = () => {
-    const e: typeof err = {};
-    if (f.name.trim().length < 3) e.name = 'اكتب الاسم بالكامل';
-    const digits = f.phone.replace(/[^\d٠-٩]/g, '').replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
-    if (!/^01[0125]\d{8}$/.test(digits)) e.phone = 'رقم موبايل مصري صحيح (11 رقم يبدأ بـ 01)';
-    if (!f.gov) e.gov = 'اختار المحافظة';
-    if (f.address.trim().length < 6) e.address = 'اكتب العنوان بالتفصيل';
-    setErr(e);
-    return Object.keys(e).length === 0;
-  };
+const CartCtx = createContext<Ctx | null>(null);
+const KEY = 'dz-cart-v1';
 
-  const submit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!validate()) return;
-    const lines = [
-      `طلب جديد من موقع ${SITE.name}`,
-      '',
-      ...items.map((i) => `• ${i.title} - ${i.author} × ${i.qty}${i.price != null ? ` (${money(i.price * i.qty)})` : ''}`),
-      '',
-      `عدد الكتب: ${count}`,
-      ...(subtotal != null ? [`الإجمالي: ${money(subtotal - discount)}${discount ? ` بعد خصم ${money(discount)}` : ''}`] : []),
-      '',
-      `الاسم: ${f.name}`,
-      `الموبايل: ${f.phone}${f.phone2 ? ` / ${f.phone2}` : ''}`,
-      `المحافظة: ${f.gov}${f.city ? ` - ${f.city}` : ''}`,
-      `العنوان: ${f.address}`,
-      ...(f.notes ? [`ملاحظات: ${f.notes}`] : []),
-      'الدفع: عند الاستلام',
-    ];
-    window.open(`https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(lines.join('\n'))}`, '_blank');
-    setSent(true);
-    clear();
-  };
+export function CartProvider({ children }: { children: ReactNode }) {
+  const [items, setItems] = useState<CartItem[]>([]);
+  const [open, setOpen] = useState(false);
+  const [ready, setReady] = useState(false);
 
-  if (sent) {
-    return (
-      <div className="container narrow center">
-        <div className="success">✓</div>
-        <h1>شكرًا يا {f.name.split(' ')[0]}!</h1>
-        <p>اتفتح الواتساب برسالة طلبك — ابعتها عشان نأكد معاك الطلب ومعاد التوصيل.</p>
-        <Link href="/" className="btn btn-primary btn-lg">ارجع للرئيسية</Link>
-      </div>
-    );
-  }
+  useEffect(() => {
+    try { setItems(JSON.parse(localStorage.getItem(KEY) || '[]')); } catch {}
+    setReady(true);
+  }, []);
+  useEffect(() => { if (ready) localStorage.setItem(KEY, JSON.stringify(items)); }, [items, ready]);
+  useEffect(() => { document.body.style.overflow = open ? 'hidden' : ''; }, [open]);
 
-  if (!items.length) {
-    return (
-      <div className="container narrow center">
-        <h1>سلتك فاضية</h1>
-        <p className="muted">اختار كتبك الأول وبعدين ارجع هنا.</p>
-        <Link href="/" className="btn btn-primary btn-lg">تصفّح الكتب</Link>
-      </div>
-    );
-  }
+  const value = useMemo<Ctx>(() => {
+    const count = items.reduce((s, i) => s + i.qty, 0);
+    const priced = items.every((i) => i.price != null);
+    const subtotal = priced && items.length ? items.reduce((s, i) => s + (i.price ?? 0) * i.qty, 0) : null;
+    const b = SITE.bundle;
+    const discount = b && subtotal != null && count >= b.minQty ? Math.round((subtotal * b.percent) / 100) : 0;
+    return {
+      items, count, subtotal, discount, open, setOpen,
+      add: (b) => {
+        setItems((prev) => {
+          const ex = prev.find((i) => i.id === b.id);
+          if (ex) return prev.map((i) => (i.id === b.id ? { ...i, qty: i.qty + 1 } : i));
+          return [...prev, { id: b.id, slug: b.slug, title: b.title, author: b.author, cover: b.cover, price: b.price, qty: 1 }];
+        });
+      },
+      setQty: (id, qty) => setItems((prev) => (qty <= 0 ? prev.filter((i) => i.id !== id) : prev.map((i) => (i.id === id ? { ...i, qty } : i)))),
+      clear: () => setItems([]),
+    };
+  }, [items, open]);
 
   return (
-    <div className="container">
-      <header className="page-head"><h1>إتمام الطلب</h1><p className="muted">الدفع عند الاستلام · هنتواصل معاك لتأكيد الطلب</p></header>
-      <div className="checkout">
-        <form className="co-form" onSubmit={submit} noValidate>
-          <Field label="الاسم بالكامل" error={err.name}><input className="input" value={f.name} onChange={set('name')} autoComplete="name" /></Field>
-          <div className="two">
-            <Field label="رقم الموبايل" error={err.phone}><input className="input" value={f.phone} onChange={set('phone')} inputMode="tel" autoComplete="tel" placeholder="01xxxxxxxxx" dir="ltr" /></Field>
-            <Field label="رقم إضافي (اختياري)"><input className="input" value={f.phone2} onChange={set('phone2')} inputMode="tel" dir="ltr" /></Field>
-          </div>
-          <div className="two">
-            <Field label="المحافظة" error={err.gov}>
-              <select className="input" value={f.gov} onChange={set('gov')}>
-                <option value="">اختار المحافظة</option>
-                {GOVERNORATES.map((g) => <option key={g}>{g}</option>)}
-              </select>
-            </Field>
-            <Field label="المدينة / المنطقة"><input className="input" value={f.city} onChange={set('city')} /></Field>
-          </div>
-          <Field label="العنوان بالتفصيل" error={err.address}><textarea className="input" rows={3} value={f.address} onChange={set('address')} placeholder="الشارع، رقم العمارة، الدور، علامة مميزة" /></Field>
-          <Field label="ملاحظات (اختياري)"><textarea className="input" rows={2} value={f.notes} onChange={set('notes')} /></Field>
-          {SITE.whatsapp ? (
-            <button type="submit" className="btn btn-primary btn-lg block">تأكيد الطلب عبر واتساب</button>
-          ) : (
-            <p className="notice">استقبال الطلبات أونلاين هيتفعّل قريب جدًا.</p>
-          )}
-        </form>
-        <aside className="co-summary">
-          <h2>ملخص الطلب</h2>
-          <ul>
-            {items.map((i) => (
-              <li key={i.id}>
-                <div className="co-cover"><Cover src={i.cover} title={i.title} author={i.author} sizes="48px" /></div>
-                <div><b>{i.title}</b><small>{i.author} · × {i.qty.toLocaleString('ar-EG')}</small></div>
-              </li>
-            ))}
-          </ul>
-          {subtotal != null ? (
-            <>
-              <div className="row"><span>الإجمالي</span><span>{money(subtotal)}</span></div>
-              {discount > 0 && <div className="row discount"><span>خصم الباقة</span><span>− {money(discount)}</span></div>}
-              <div className="row total"><span>المطلوب</span><span>{money(subtotal - discount)}</span></div>
-            </>
-          ) : (
-            <p className="muted small">السعر النهائي ومصاريف الشحن بتتأكد معاك في رسالة التأكيد.</p>
-          )}
-        </aside>
-      </div>
-    </div>
+    <CartCtx.Provider value={value}>
+      {children}
+      <CartDrawer />
+    </CartCtx.Provider>
   );
 }
 
-function Field({ label, error, children }: { label: string; error?: string; children: React.ReactNode }) {
+export function useCart() {
+  const c = useContext(CartCtx);
+  if (!c) throw new Error('useCart outside provider');
+  return c;
+}
+
+export const money = (n: number) => `${n.toLocaleString('ar-EG')} ${SITE.currency}`;
+
+export function AddToCart({ book, big = false }: { book: Book; big?: boolean }) {
+  const { add } = useCart();
   return (
-    <label className={`field ${error ? 'has-error' : ''}`}>
-      <span>{label}</span>
-      {children}
-      {error && <em>{error}</em>}
-    </label>
+    <button type="button" className={big ? 'btn btn-primary btn-lg' : 'btn btn-primary btn-sm'} onClick={() => add(book)}>
+      أضف للسلة
+    </button>
+  );
+}
+
+export function CartButton() {
+  const { count, setOpen } = useCart();
+  return (
+    <button type="button" className="cart-btn" onClick={() => setOpen(true)} aria-label={`السلة (${count})`}>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
+        <path d="M6 7h12l-1 13H7L6 7Z" /><path d="M9 7a3 3 0 0 1 6 0" />
+      </svg>
+      {count > 0 && <span className="cart-count">{count.toLocaleString('ar-EG')}</span>}
+    </button>
+  );
+}
+
+function CartDrawer() {
+  const { items, open, setOpen, setQty, count, subtotal, discount } = useCart();
+  const bundle = SITE.bundle;
+  const left = bundle ? bundle.minQty - count : 0;
+  return (
+    <>
+      <div className={`overlay ${open ? 'show' : ''}`} onClick={() => setOpen(false)} />
+      <aside className={`drawer ${open ? 'show' : ''}`} aria-hidden={!open} aria-label="سلة المشتريات">
+        <div className="drawer-head">
+          <strong>سلة المشتريات ({count.toLocaleString('ar-EG')})</strong>
+          <button type="button" className="icon-btn" onClick={() => setOpen(false)} aria-label="إغلاق">✕</button>
+        </div>
+        {items.length === 0 ? (
+          <div className="drawer-empty">
+            <p>سلتك فاضية</p>
+            <Link href="/category/world-novels" className="btn btn-outline" onClick={() => setOpen(false)}>تصفّح الكتب</Link>
+          </div>
+        ) : (
+          <>
+            {bundle && (
+              <div className={`bundle-bar ${left <= 0 ? 'done' : ''}`}>
+                {left > 0
+                  ? <>أضف {left.toLocaleString('ar-EG')} {left === 1 ? 'كتاب' : 'كتب'} كمان وخد خصم {bundle.percent.toLocaleString('ar-EG')}٪</>
+                  : <>🎉 مبروك! خصم {bundle.percent.toLocaleString('ar-EG')}٪ على طلبك</>}
+                <div className="bar"><span style={{ width: `${Math.min(100, (count / bundle.minQty) * 100)}%` }} /></div>
+              </div>
+            )}
+            <ul className="drawer-list">
+              {items.map((i) => (
+                <li key={i.id}>
+                  <Link href={`/book/${i.slug}`} onClick={() => setOpen(false)} className="drawer-cover">
+                    <Cover src={i.cover} title={i.title} author={i.author} sizes="60px" />
+                  </Link>
+                  <div className="drawer-info">
+                    <Link href={`/book/${i.slug}`} onClick={() => setOpen(false)}><b>{i.title}</b></Link>
+                    <small>{i.author}</small>
+                    {i.price != null && <small className="price">{money(i.price)}</small>}
+                    <div className="qty">
+                      <button type="button" onClick={() => setQty(i.id, i.qty + 1)} aria-label="زيادة">+</button>
+                      <span>{i.qty.toLocaleString('ar-EG')}</span>
+                      <button type="button" onClick={() => setQty(i.id, i.qty - 1)} aria-label="تقليل">−</button>
+                    </div>
+                  </div>
+                </li>
+              ))}
+            </ul>
+            <div className="drawer-foot">
+              {subtotal != null ? (
+                <>
+                  <div className="row"><span>الإجمالي</span><span>{money(subtotal)}</span></div>
+                  {discount > 0 && <div className="row discount"><span>خصم الباقة</span><span>− {money(discount)}</span></div>}
+                </>
+              ) : (
+                <p className="muted small">السعر النهائي ومصاريف الشحن هتوصلك في رسالة التأكيد.</p>
+              )}
+              <Link href="/checkout" className="btn btn-primary btn-lg block" onClick={() => setOpen(false)}>إتمام الطلب</Link>
+            </div>
+          </>
+        )}
+      </aside>
+    </>
   );
 }
