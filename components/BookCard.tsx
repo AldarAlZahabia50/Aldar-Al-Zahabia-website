@@ -3,6 +3,7 @@ import type { Book } from '@/lib/books';
 import { SITE } from '@/lib/site';
 import Cover from './Cover';
 import { AddToCart } from './Cart';
+import RowScroller from './RowScroller';
 
 export default function BookCard({ book, priority }: { book: Book; priority?: boolean }) {
   return (
@@ -30,9 +31,9 @@ export function BookRow({ title, href, books }: { title: string; href?: string; 
         <h2>{title}</h2>
         {href && <Link href={href} className="see-all">عرض الكل ←</Link>}
       </div>
-      <div className="row-scroll">
+      <RowScroller>
         {books.map((b) => <BookCard key={b.id} book={b} />)}
-      </div>
+      </RowScroller>
     </section>
   );
 }
