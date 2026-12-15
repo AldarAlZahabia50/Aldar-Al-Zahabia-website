@@ -5,6 +5,8 @@ export const SITE = {
   // WhatsApp number that receives orders, international format without "+" (e.g. 2010xxxxxxxx).
   // Approved by the client 2026-12-05 (01055693501). An env var NEXT_PUBLIC_WHATSAPP overrides it.
   whatsapp: process.env.NEXT_PUBLIC_WHATSAPP || '201055693501',
+  // Facebook page username used for Messenger orders (facebook.com/AlZahabiabookstore -> m.me/AlZahabiabookstore)
+  messenger: 'AlZahabiabookstore',
   currency: 'ج.م',
   // Bundle offer — OFF until the client approves it (2026-12-02).
   // To enable: bundle: { minQty: 3, percent: 10 } as Bundle | null
