@@ -23,6 +23,7 @@ export default function Checkout() {
     const digits = f.phone.replace(/[^\d٠-٩]/g, '').replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
     if (!/^01[0125]\d{8}$/.test(digits)) e.phone = 'رقم موبايل مصري صحيح (11 رقم يبدأ بـ 01)';
     if (!f.gov) e.gov = 'اختار المحافظة';
+    if (f.city.trim().length < 2) e.city = 'اكتب المدينة / المنطقة';
     if (f.address.trim().length < 6) e.address = 'اكتب العنوان بالتفصيل';
     setErr(e);
     return Object.keys(e).length === 0;
@@ -95,7 +96,7 @@ export default function Checkout() {
                 {GOVERNORATES.map((g) => <option key={g}>{g}</option>)}
               </select>
             </Field>
-            <Field label="المدينة / المنطقة"><input className="input" value={f.city} onChange={set('city')} /></Field>
+            <Field label="المدينة / المنطقة" required error={err.city}><input className="input" value={f.city} onChange={set('city')} /></Field>
           </div>
           <Field label="العنوان بالتفصيل" required error={err.address}><textarea className="input" rows={3} value={f.address} onChange={set('address')} placeholder="الشارع، رقم العمارة، الدور، علامة مميزة" /></Field>
           <Field label="ملاحظات (اختياري)"><textarea className="input" rows={2} value={f.notes} onChange={set('notes')} /></Field>
