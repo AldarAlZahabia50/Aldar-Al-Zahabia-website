@@ -49,7 +49,6 @@ export function CartProvider({ children }: { children: ReactNode }) {
           if (ex) return prev.map((i) => (i.id === b.id ? { ...i, qty: i.qty + 1 } : i));
           return [...prev, { id: b.id, slug: b.slug, title: b.title, author: b.author, cover: b.cover, price: b.price, qty: 1 }];
         });
-        setOpen(true);
       },
       setQty: (id, qty) => setItems((prev) => (qty <= 0 ? prev.filter((i) => i.id !== id) : prev.map((i) => (i.id === id ? { ...i, qty } : i)))),
       clear: () => setItems([]),
