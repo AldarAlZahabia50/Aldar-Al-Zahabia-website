@@ -8,6 +8,8 @@ import { getBooks, getBook, related } from '@/lib/books';
 import { SITE } from '@/lib/site';
 
 export const revalidate = 60;
+const BASE = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://www.aldaralzahabia.com';
+const abs = (u: string) => (u.startsWith('http') ? u : `${BASE}${u}`);
 export const generateStaticParams = async () => (await getBooks()).map((b) => ({ slug: b.slug }));
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
@@ -31,16 +33,33 @@ export default async function BookPage({ params }: { params: Promise<{ slug: str
     if (old) permanentRedirect(`/book/${encodeURIComponent(old.slug)}`);
     notFound();
   }
+  const bookUrl = `${BASE}/book/${encodeURIComponent(book.slug)}`;
   const jsonLd = {
     '@context': 'https://schema.org',
-    '@type': 'Book',
+    '@type': ['Book', 'Product'],
+    '@id': `${bookUrl}#book`,
+    url: bookUrl,
     name: book.title,
     author: { '@type': 'Person', name: book.author },
     genre: book.category,
     inLanguage: 'ar',
-    publisher: { '@type': 'Organization', name: SITE.name },
+    publisher: { '@type': 'Organization', name: `${SITE.name} للنشر والتوزيع`, url: BASE },
+    brand: { '@type': 'Brand', name: SITE.name },
     description: book.description,
-    ...(book.cover ? { image: book.cover } : {}),
+    ...(book.cover ? { image: abs(book.cover) } : {}),
+    ...(book.price != null
+      ? {
+          offers: {
+            '@type': 'Offer',
+            url: bookUrl,
+            priceCurrency: 'EGP',
+            price: String(book.price),
+            availability: 'https://schema.org/InStock',
+            itemCondition: 'https://schema.org/NewCondition',
+            seller: { '@type': 'Organization', name: `${SITE.name} للنشر والتوزيع`, url: BASE },
+          },
+        }
+      : {}),
   };
   return (
     <div className="container">
