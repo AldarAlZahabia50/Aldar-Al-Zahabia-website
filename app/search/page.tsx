@@ -3,7 +3,8 @@ import type { Metadata } from 'next';
 import SearchClient from './SearchClient';
 import { getBooks, getCategories, slim } from '@/lib/books';
 
-export const metadata: Metadata = { title: 'البحث في الكتب' };
+// صفحات البحث الداخلي مش بتتفهرس في جوجل (صفحات مكررة)، لكن جوجل لسه بيتابع الروابط اللي جواها
+export const metadata: Metadata = { title: 'البحث في الكتب', robots: { index: false, follow: true } };
 
 export const revalidate = 60;
 
