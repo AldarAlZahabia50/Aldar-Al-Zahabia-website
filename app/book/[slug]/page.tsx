@@ -1,4 +1,4 @@
-import { notFound } from 'next/navigation';
+import { notFound, permanentRedirect } from 'next/navigation';
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import Cover from '@/components/Cover';
@@ -16,14 +16,21 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return {
     title: `${b.title} - ${b.author}`,
     description: b.description.slice(0, 160),
+    alternates: { canonical: `/book/${b.slug}` },
     openGraph: { images: b.cover ? [b.cover] : [] },
   };
 }
 
 export default async function BookPage({ params }: { params: Promise<{ slug: string }> }) {
   const books = await getBooks();
-  const book = getBook(books, (await params).slug);
-  if (!book) notFound();
+  const { slug } = await params;
+  const book = getBook(books, slug);
+  if (!book) {
+    // رابط قديم برقم الكتاب (/book/6) → نحوّله للرابط الجديد
+    const old = /^\d+$/.test(slug) ? books.find((b) => String(b.id) === slug) : undefined;
+    if (old) permanentRedirect(`/book/${encodeURIComponent(old.slug)}`);
+    notFound();
+  }
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Book',
