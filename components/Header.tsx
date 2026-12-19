@@ -9,7 +9,7 @@ import { SITE } from '@/lib/site';
 import { CartButton } from './Cart';
 import Cover from './Cover';
 
-const LOGO_SRC = encodeURI('/لوجو الذهبية حديث.png');
+const LOGO_SRC = '/logo.png';
 
 const WA_NUMBER = '201055693501';
 const WA_TEXT = encodeURIComponent('مرحبًا، عندي استفسار بخصوص الكتب');
@@ -158,7 +158,7 @@ export default function Header({ books, categories }: { books: Book[]; categorie
           <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden><path d="M4 7h16M4 12h16M4 17h16" /></svg>
         </button>
         <Link href="/" className="logo" aria-label={SITE.name}>
-          <Image src={LOGO_SRC} alt={SITE.name} width={578} height={432} quality={100} priority className="logo-img" />
+          <Image src={LOGO_SRC} alt={SITE.name} width={512} height={512} quality={100} priority className="logo-img" />
         </Link>
         <div className="search-wrap" ref={wrapRef}>
           <form className="search" onSubmit={submit} role="search">
