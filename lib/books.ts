@@ -26,7 +26,11 @@ export const DEFAULT_CATEGORIES: Category[] = [
 
 export const getCategory = (categories: Category[], slug: string) => categories.find((c) => c.slug === slug);
 export const booksIn = (books: Book[], slug: string) => books.filter((b) => b.categorySlug === slug);
-export const getBook = (books: Book[], slug: string) => books.find((b) => b.slug === slug);
+export const getBook = (books: Book[], slug: string) => {
+  let s = slug;
+  try { s = decodeURIComponent(slug); } catch {}
+  return books.find((b) => b.slug === s);
+};
 export const bestsellers = (books: Book[]) => books.filter((b) => b.bestseller);
 
 /** نسخة خفيفة من الكتب (من غير النبذة) تتبعت للمتصفح في البحث والهيدر. */
@@ -36,13 +40,36 @@ export const slim = (books: Book[]): Book[] => books.map((b) => ({ ...b, descrip
 export function normalize(s: string) {
   return s
     .toLowerCase()
-    .replace(/[ً-ْـ]/g, '')
+    .replace(/[\u064B-\u0652\u0640]/g, '')
     .replace(/[أإآٱ]/g, 'ا')
     .replace(/ة/g, 'ه')
     .replace(/[ىی]/g, 'ي')
     .replace(/ؤ/g, 'و')
     .replace(/ئ/g, 'ي')
     .trim();
+}
+
+/** بيحوّل اسم الكتاب لرابط: يشيل التشكيل والرموز ويحط شرطة بين الكلمات. */
+export function slugify(title: string) {
+  return title
+    .replace(/[\u064B-\u0652\u0640]/g, '')
+    .trim()
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
+/** بيحط لكل كتاب رابط من اسمه. لو اسمين متطابقين بيضيف رقم الكتاب عشان الرابط ميتكررش. */
+function withSlugs(list: Book[]): Book[] {
+  const count = new Map<string, number>();
+  list.forEach((b) => {
+    const s = slugify(b.title);
+    count.set(s, (count.get(s) || 0) + 1);
+  });
+  return list.map((b) => {
+    const s = slugify(b.title);
+    return { ...b, slug: !s ? String(b.id) : count.get(s)! > 1 ? `${s}-${b.id}` : s };
+  });
 }
 
 export function related(books: Book[], book: Book, n = 6) {
@@ -98,8 +125,8 @@ async function sb<T>(path: string): Promise<T | null> {
 
 export async function getBooks(): Promise<Book[]> {
   const rows = await sb<Row[]>('books?select=*,categories(slug,name)&order=id.asc&limit=5000');
-  if (!Array.isArray(rows) || rows.length === 0) return LOCAL;
-  return rows.map(fromRow);
+  if (!Array.isArray(rows) || rows.length === 0) return withSlugs(LOCAL);
+  return withSlugs(rows.map(fromRow));
 }
 
 export async function getCategories(): Promise<Category[]> {
