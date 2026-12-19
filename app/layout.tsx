@@ -10,11 +10,53 @@ import './globals.css';
 const amiri = Amiri({ subsets: ['arabic'], weight: ['400', '700'], variable: '--f-display', display: 'swap' });
 const plex = IBM_Plex_Sans_Arabic({ subsets: ['arabic'], weight: ['400', '500', '700'], variable: '--f-body', display: 'swap' });
 
+const BASE = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://www.aldaralzahabia.com';
+const LOGO = `${BASE}/${encodeURI('لوجو الذهبية حديث.png')}`;
+
+// بيانات منظمة بتعرّف جوجل بالدار (الاسم، العنوان، التواصل، الحسابات)
+const orgJsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'BookStore',
+      '@id': `${BASE}/#organization`,
+      name: `${SITE.name} للنشر والتوزيع`,
+      alternateName: SITE.name,
+      url: BASE,
+      logo: LOGO,
+      image: LOGO,
+      description: 'دار نشر وتوزيع مصرية: روايات عالمية، أدب عربي، تنمية ذاتية وكتب دينية. توصيل لكل محافظات مصر والدفع عند الاستلام.',
+      telephone: `+${SITE.whatsapp}`,
+      address: {
+        '@type': 'PostalAddress',
+        streetAddress: '15 شارع الجمهورية',
+        addressLocality: 'عابدين',
+        addressRegion: 'القاهرة',
+        addressCountry: 'EG',
+      },
+      areaServed: { '@type': 'Country', name: 'مصر' },
+      paymentAccepted: 'الدفع عند الاستلام',
+      currenciesAccepted: 'EGP',
+      contactPoint: [{ '@type': 'ContactPoint', telephone: `+${SITE.whatsapp}`, contactType: 'customer service', availableLanguage: 'ar' }],
+      sameAs: [`https://www.facebook.com/${SITE.messenger}`, 'https://www.instagram.com/aldar_alzahabia/'],
+    },
+    {
+      '@type': 'WebSite',
+      '@id': `${BASE}/#website`,
+      url: BASE,
+      name: SITE.name,
+      alternateName: `${SITE.name} للنشر والتوزيع`,
+      inLanguage: 'ar',
+      publisher: { '@id': `${BASE}/#organization` },
+    },
+  ],
+};
+
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? 'https://aldar-alzahabia.vercel.app'),
+  metadataBase: new URL(BASE),
   title: { default: `${SITE.name} | ${SITE.tagline}`, template: `%s | ${SITE.name}` },
   description: 'اشترِ روايات عالمية، أدب عربي، تنمية ذاتية وكتب دينية من الدار الذهبية — توصيل لكل محافظات مصر والدفع عند الاستلام.',
-  openGraph: { type: 'website', locale: 'ar_EG', siteName: SITE.name },
+  openGraph: { type: 'website', locale: 'ar_EG', siteName: SITE.name, images: [{ url: LOGO }] },
 };
 
 export const viewport: Viewport = { themeColor: '#7a1f2b' };
@@ -24,6 +66,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang="ar" dir="rtl" className={`${amiri.variable} ${plex.variable}`}>
       <body>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(orgJsonLd) }} />
         <CartProvider>
           <Header books={slim(books)} categories={categories} />
           <main>{children}</main>
