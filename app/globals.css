@@ -11,12 +11,13 @@
   --radius: 14px;
   --shadow: 0 1px 2px rgba(36, 26, 22, .06), 0 6px 18px rgba(36, 26, 22, .06);
 
-  /* ===== إعدادات الهيدر (غيّر الأرقام دي بس لو عاوز تظبط) ===== */
-  --logo-h: 91px;        /* ارتفاع اللوجو على الكمبيوتر */
-  --logo-h-mobile: 70px; /* ارتفاع اللوجو على الموبايل */
-  --search-max: 560px;   /* عرض شريط البحث: كل ما يكبر اللوجو يقرب منه أكتر */
-  --cart-size: 30px;     /* حجم أيقونة السلة */
+  /* ===== إعدادات الهيدر ===== */
+  --logo-h: 73px;        /* ارتفاع اللوجو على الكمبيوتر */
+  --logo-h-mobile: 56px; /* ارتفاع اللوجو على الموبايل */
+  --search-max: 560px;
+  --cart-size: 30px;
 }
+
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 body {
@@ -56,19 +57,18 @@ h2 { font-size: clamp(1.35rem, 3vw, 1.75rem); }
 /* logo */
 .logo { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
 .logo-img { height: var(--logo-h); width: auto; max-width: 100%; display: block; object-fit: contain; }
-@media (min-width: 641px) { .header-main .logo { margin-inline-start: 110px; } } /* يزيح اللوجو شمال شوية على الكمبيوتر */
-/* (الفوتر لسه بيستخدم الاتنين دول) */
+@media (min-width: 641px) { .header-main .logo { margin-inline-start: 80px; } } /* تحريك اللوجو ناحية اليمين */
 .logo-mark { width: 42px; height: 42px; border-radius: 50%; background: linear-gradient(135deg, var(--gold), #d9b064); color: #fff; display: grid; place-items: center; font-family: var(--f-display); font-size: 1.6rem; font-weight: 700; }
 .logo-text { display: flex; flex-direction: column; font-family: var(--f-display); font-weight: 700; font-size: 1.35rem; line-height: 1.1; color: var(--maroon); }
 .logo-text small { font-family: var(--f-body); font-size: .7rem; color: var(--gold); font-weight: 500; }
 
-/* search (في النص) */
+/* search */
 .search { flex: 1; display: flex; max-width: var(--search-max); margin-inline: auto; background: var(--paper); border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
 .search input { flex: 1; border: 0; background: transparent; padding: 10px 18px; font: inherit; min-width: 0; }
 .search input:focus { outline: none; }
 .search button { border: 0; background: var(--maroon); color: #fff; padding: 0 18px; cursor: pointer; }
 
-/* cart (أيقونة عربية سوبر ماركت) */
+/* cart */
 .cart-btn { position: relative; background: none; border: 0; cursor: pointer; color: var(--maroon); padding: 6px; }
 .cart-btn svg { display: none; }
 .cart-btn::before {
@@ -259,10 +259,10 @@ h2 { font-size: clamp(1.35rem, 3vw, 1.75rem); }
   .footer-grid { grid-template-columns: 1fr; }
 }
 
-/* ===== إخفاء شارة الأكثر مبيعًا من فوق الأغلفة ===== */
+/* إخفاء شارة الأكثر مبيعًا */
 .badge { display: none !important; }
 
-/* ===== اقتراحات البحث ===== */
+/* اقتراحات البحث */
 .search-wrap { position: relative; flex: 1; max-width: var(--search-max, 820px); margin-inline: auto; }
 .search-wrap .search { width: 100%; max-width: none; margin-inline: 0; }
 @media (max-width: 640px) {
@@ -280,8 +280,7 @@ h2 { font-size: clamp(1.35rem, 3vw, 1.75rem); }
 .suggest-cover .cf-author, .suggest-cover .cf-brand { display: none; }
 .suggest-empty { text-align: center; color: var(--muted); padding: 14px 8px; margin: 0; }
 
-
-/* ===== زرار وصفحة تواصل معنا ===== */
+/* زرار وصفحة تواصل معنا */
 .header-actions { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
 .contact-overlay { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 16px; background: rgba(20,12,10,.5); backdrop-filter: blur(3px); animation: cFade .2s ease; }
 .contact-dialog { position: relative; width: min(380px, 100%); background: #fff; border-radius: 22px; padding: 30px 22px 22px; box-shadow: 0 24px 60px rgba(0,0,0,.3); text-align: center; animation: cPop .3s cubic-bezier(.2,.9,.3,1.15); }
@@ -310,7 +309,7 @@ h2 { font-size: clamp(1.35rem, 3vw, 1.75rem); }
   .contact-overlay, .contact-dialog, .contact-list li { animation: none; }
 }
 
-/* ===== برواز الكتاب ===== */
+/* برواز الكتاب */
 .card { background: #ede9df; padding: 10px; }
 .card-cover { border-radius: 8px; overflow: hidden; background: #fff; }
 .card-body { padding: 12px 4px 2px; }
