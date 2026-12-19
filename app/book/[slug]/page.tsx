@@ -12,12 +12,24 @@ const BASE = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://www.aldaralzahabia.com
 const abs = (u: string) => (u.startsWith('http') ? u : `${BASE}${u}`);
 export const generateStaticParams = async () => (await getBooks()).map((b) => ({ slug: b.slug }));
 
+// بيقص النص عند آخر كلمة كاملة (من غير ما يقطع كلمة في النص)
+const cut = (t: string, n: number) => {
+  const s = t.replace(/\s+/g, ' ').trim();
+  if (s.length <= n) return s;
+  const c = s.slice(0, n);
+  return `${c.slice(0, c.lastIndexOf(' ') > 40 ? c.lastIndexOf(' ') : n).trim()}…`;
+};
+
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const b = getBook(await getBooks(), (await params).slug);
   if (!b) return {};
+  const price = b.price != null ? ` بسعر ${b.price} ج.م` : '';
+  const lead = `اشترِ كتاب ${b.title} تأليف ${b.author} من ${SITE.name} للنشر والتوزيع${price} — توصيل لكل المحافظات والدفع عند الاستلام.`;
+  const room = 230 - lead.length;
+  const description = room > 60 && b.description ? `${lead} ${cut(b.description, room)}` : lead;
   return {
-    title: `${b.title} - ${b.author}`,
-    description: b.description.slice(0, 160),
+    title: `كتاب ${b.title} - ${b.author}`,
+    description,
     alternates: { canonical: `/book/${b.slug}` },
     openGraph: { images: b.cover ? [b.cover] : [] },
   };
