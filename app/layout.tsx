@@ -54,7 +54,7 @@ const orgJsonLd = {
 
 export const metadata: Metadata = {
   metadataBase: new URL(BASE),
-  title: { default: `${SITE.name} | ${SITE.tagline}`, template: `%s | ${SITE.name}` },
+  title: { default: `${SITE.name} للنشر والتوزيع | شراء كتب وروايات أونلاين في مصر`, template: `%s | ${SITE.name}` },
   description: 'اشترِ روايات عالمية، أدب عربي، تنمية ذاتية وكتب دينية من الدار الذهبية — توصيل لكل محافظات مصر والدفع عند الاستلام.',
   openGraph: { type: 'website', locale: 'ar_EG', siteName: SITE.name, images: [{ url: LOGO }] },
 };
