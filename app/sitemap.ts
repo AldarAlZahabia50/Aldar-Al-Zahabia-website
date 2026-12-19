@@ -2,7 +2,7 @@ import type { MetadataRoute } from 'next';
 import { getBooks, getCategories } from '@/lib/books';
 
 export const revalidate = 3600;
-const base = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://aldar-alzahabia.vercel.app';
+const base = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://www.aldaralzahabia.com';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [books, categories] = await Promise.all([getBooks(), getCategories()]);
