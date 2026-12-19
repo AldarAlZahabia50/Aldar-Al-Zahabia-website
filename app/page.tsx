@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import Image from 'next/image';
 import BookCard, { BookRow } from '@/components/BookCard';
@@ -7,6 +8,10 @@ import { SITE } from '@/lib/site';
 const HERO_IDS = [1, 9, 8, 27, 7];
 
 export const revalidate = 60;
+
+export const metadata: Metadata = {
+  alternates: { canonical: '/' },
+};
 
 export default async function Home() {
   const [BOOKS, CATEGORIES] = await Promise.all([getBooks(), getCategories()]);
