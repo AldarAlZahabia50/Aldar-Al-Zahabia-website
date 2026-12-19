@@ -9,6 +9,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     { url: base, priority: 1 },
     ...categories.map((c) => ({ url: `${base}/category/${c.slug}`, priority: 0.8 })),
-    ...books.map((b) => ({ url: `${base}/book/${b.slug}`, priority: 0.6 })),
+    ...books.map((b) => ({ url: `${base}/book/${encodeURIComponent(b.slug)}`, priority: 0.6 })),
   ];
 }
