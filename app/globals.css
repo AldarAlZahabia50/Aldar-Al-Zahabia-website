@@ -325,3 +325,13 @@ h2 { font-size: clamp(1.35rem, 3vw, 1.75rem); }
 .card-foot .buy-actions .btn { padding: 7px 8px; font-size: .8rem; }
 .pdp-buy .buy-actions { gap: 10px; max-width: 420px; }
 .pdp-buy .buy-actions .btn-lg { padding: 13px 20px; }
+
+/* ===== الموبايل فقط: صور الكتب تحت الكلام على طول، واشتري الآن فوق ===== */
+@media (max-width: 640px) {
+  .hero-inner { display: flex; flex-direction: column; align-items: stretch; gap: 0; }
+  .hero-text { display: contents; }
+  .hero-books { order: 1; margin-top: 8px; }
+  .hero-cta { order: 2; }
+  .hero .trust { order: 3; }
+  .buy-actions { flex-direction: column; }
+}
