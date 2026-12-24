@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import type { Book } from '@/lib/books';
 import { SITE } from '@/lib/site';
 import Cover from './Cover';
@@ -72,11 +73,25 @@ export function useCart() {
 export const money = (n: number) => `${n.toLocaleString('ar-EG')} ${SITE.currency}`;
 
 export function AddToCart({ book, big = false }: { book: Book; big?: boolean }) {
-  const { add } = useCart();
+  const { add, items } = useCart();
+  const router = useRouter();
+  const size = big ? 'btn-lg' : 'btn-sm';
+
+  // "اشتري الآن": يحط الكتاب في السلة (لو مش موجود) ويفتح صفحة إتمام الطلب على طول
+  const buyNow = () => {
+    if (!items.some((i) => i.id === book.id)) add(book);
+    router.push('/checkout');
+  };
+
   return (
-    <button type="button" className={big ? 'btn btn-primary btn-lg' : 'btn btn-primary btn-sm'} onClick={() => add(book)}>
-      أضف للسلة
-    </button>
+    <div className="buy-actions">
+      <button type="button" className={`btn btn-primary ${size}`} onClick={() => add(book)}>
+        أضف للسلة
+      </button>
+      <button type="button" className={`btn btn-outline ${size}`} onClick={buyNow}>
+        اشتري الآن
+      </button>
+    </div>
   );
 }
 
