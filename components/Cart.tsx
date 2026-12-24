@@ -85,11 +85,11 @@ export function AddToCart({ book, big = false }: { book: Book; big?: boolean }) 
 
   return (
     <div className="buy-actions">
+      <button type="button" className={`btn btn-primary ${size}`} onClick={buyNow}>
+        اشتري الآن
+      </button>
       <button type="button" className={`btn btn-primary ${size}`} onClick={() => add(book)}>
         أضف للسلة
-      </button>
-      <button type="button" className={`btn btn-outline ${size}`} onClick={buyNow}>
-        اشتري الآن
       </button>
     </div>
   );
