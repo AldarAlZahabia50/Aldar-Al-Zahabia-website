@@ -12,8 +12,8 @@
   --shadow: 0 1px 2px rgba(36, 26, 22, .06), 0 6px 18px rgba(36, 26, 22, .06);
 
   /* ===== إعدادات الهيدر ===== */
-  --logo-h: 73px;        /* ارتفاع اللوجو على الكمبيوتر */
-  --logo-h-mobile: 56px; /* ارتفاع اللوجو على الموبايل */
+  --logo-h: 50px;        /* ارتفاع اللوجو على الكمبيوتر */
+  --logo-h-mobile: 40px; /* ارتفاع اللوجو على الموبايل */
   --search-max: 560px;
   --cart-size: 30px;
 }
@@ -317,3 +317,11 @@ h2 { font-size: clamp(1.35rem, 3vw, 1.75rem); }
   .card { padding: 8px; }
   .card-body { padding: 10px 2px 2px; }
 }
+
+/* ===== أزرار "أضف للسلة" و"اشتري الآن" ===== */
+.buy-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.buy-actions .btn { flex: 1 1 auto; }
+.card-foot { flex-direction: column; align-items: stretch; gap: 8px; }
+.card-foot .buy-actions .btn { padding: 7px 8px; font-size: .8rem; }
+.pdp-buy .buy-actions { gap: 10px; max-width: 420px; }
+.pdp-buy .buy-actions .btn-lg { padding: 13px 20px; }
