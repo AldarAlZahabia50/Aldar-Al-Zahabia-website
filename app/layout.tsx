@@ -11,7 +11,7 @@ const amiri = Amiri({ subsets: ['arabic'], weight: ['400', '700'], variable: '--
 const plex = IBM_Plex_Sans_Arabic({ subsets: ['arabic'], weight: ['400', '500', '700'], variable: '--f-body', display: 'swap' });
 
 const BASE = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://www.aldaralzahabia.com';
-const LOGO = `${BASE}/logo.png`;
+const LOGO = `${BASE}/logo-gold.png`;
 
 // بيانات منظمة بتعرّف جوجل بالدار (الاسم، العنوان، التواصل، الحسابات)
 const orgJsonLd = {
