@@ -1,12 +1,33 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useCart, money } from '@/components/Cart';
 import Cover from '@/components/Cover';
 import { GOVERNORATES, SITE } from '@/lib/site';
 
 type Form = { name: string; phone: string; phone2: string; gov: string; city: string; address: string; notes: string };
+
+// ===== حفظ بيانات العميل على جهازه (عشان يختارها المرة الجاية) =====
+const SAVED_KEY = 'dz-customer-v1';
+
+function readSaved(): Partial<Form> {
+  try {
+    const d = JSON.parse(localStorage.getItem(SAVED_KEY) || '{}');
+    return d && typeof d === 'object' ? d : {};
+  } catch { return {}; }
+}
+
+// بيحفظ الخانات المكتوبة صح بس، ومش بيمسح القديم بخانة فاضية أو ناقصة
+function writeSaved(f: Form) {
+  const min: Record<keyof Form, number> = { name: 3, phone: 11, phone2: 11, gov: 1, city: 2, address: 6, notes: 2 };
+  const data = readSaved();
+  (Object.keys(min) as (keyof Form)[]).forEach((k) => {
+    const v = f[k].trim();
+    if (v.length >= min[k]) data[k] = v;
+  });
+  try { localStorage.setItem(SAVED_KEY, JSON.stringify(data)); } catch {}
+}
 
 export default function Checkout() {
   const { items, count, subtotal, discount, clear } = useCart();
@@ -16,6 +37,40 @@ export default function Checkout() {
   const [msg, setMsg] = useState('');
   const [copied, setCopied] = useState(false);
   const set = (k: keyof Form) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => setF({ ...f, [k]: e.target.value });
+
+  const [saved, setSaved] = useState<Partial<Form>>({});
+  const latest = useRef(f);
+  latest.current = f;
+  useEffect(() => {
+    setSaved(readSaved());
+    // لو قفل الصفحة أو التطبيق أو خرج منها، نحفظ اللي كتبه
+    const save = () => writeSaved(latest.current);
+    const onHide = () => { if (document.visibilityState === 'hidden') save(); };
+    window.addEventListener('pagehide', save);
+    document.addEventListener('visibilitychange', onHide);
+    return () => {
+      save();
+      window.removeEventListener('pagehide', save);
+      document.removeEventListener('visibilitychange', onHide);
+    };
+  }, []);
+
+  // الاختيار اللي بيظهر تحت الخانة
+  const hint = (k: keyof Form) => {
+    const v = saved[k];
+    if (!v || f[k] === v) return null;
+    return (
+      <button type="button" className="saved-chip" onClick={() => setF((p) => ({ ...p, [k]: v }))}>
+        <small>استخدام بياناتي السابقة:</small> <b dir="auto">{v}</b>
+      </button>
+    );
+  };
+  const hasSaved = Object.keys(saved).length > 0;
+  const fillAll = () => setF((p) => ({ ...p, ...saved }));
+  const forget = () => {
+    try { localStorage.removeItem(SAVED_KEY); } catch {}
+    setSaved({});
+  };
 
   const validate = () => {
     const e: typeof err = {};
@@ -32,6 +87,7 @@ export default function Checkout() {
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!validate()) return;
+    writeSaved(f);
     const lines = [
       `طلب جديد من موقع ${SITE.name}`,
       '',
@@ -83,23 +139,29 @@ export default function Checkout() {
     <div className="container">
       <header className="page-head"><h1>إتمام الطلب</h1><p className="muted">الدفع عند الاستلام · هنتواصل معاك لتأكيد الطلب</p></header>
       <div className="checkout">
-        <form className="co-form" onSubmit={submit} noValidate>
-          <Field label="الاسم بالكامل" required error={err.name}><input className="input" value={f.name} onChange={set('name')} autoComplete="name" /></Field>
+        <form className="co-form" onSubmit={submit} onBlur={() => writeSaved(latest.current)} noValidate>
+          {hasSaved && (
+            <div className="saved-bar">
+              <button type="button" className="btn btn-outline btn-sm" onClick={fillAll}>املأ كل بياناتي المحفوظة</button>
+              <button type="button" className="saved-forget" onClick={forget}>امسح البيانات المحفوظة</button>
+            </div>
+          )}
+          <Field hint={hint('name')} label="الاسم بالكامل" required error={err.name}><input className="input" value={f.name} onChange={set('name')} autoComplete="name" /></Field>
           <div className="two">
-            <Field label="رقم الموبايل" required error={err.phone}><input className="input" value={f.phone} onChange={set('phone')} inputMode="tel" autoComplete="tel" placeholder="01xxxxxxxxx" dir="ltr" /></Field>
-            <Field label="رقم إضافي (اختياري)"><input className="input" value={f.phone2} onChange={set('phone2')} inputMode="tel" dir="ltr" /></Field>
+            <Field hint={hint('phone')} label="رقم الموبايل" required error={err.phone}><input className="input" value={f.phone} onChange={set('phone')} inputMode="tel" autoComplete="tel" placeholder="01xxxxxxxxx" dir="ltr" /></Field>
+            <Field hint={hint('phone2')} label="رقم إضافي (اختياري)"><input className="input" value={f.phone2} onChange={set('phone2')} inputMode="tel" dir="ltr" /></Field>
           </div>
           <div className="two">
-            <Field label="المحافظة" required error={err.gov}>
+            <Field hint={hint('gov')} label="المحافظة" required error={err.gov}>
               <select className="input" value={f.gov} onChange={set('gov')}>
                 <option value="">اختار المحافظة</option>
                 {GOVERNORATES.map((g) => <option key={g}>{g}</option>)}
               </select>
             </Field>
-            <Field label="المدينة / المنطقة" required error={err.city}><input className="input" value={f.city} onChange={set('city')} /></Field>
+            <Field hint={hint('city')} label="المدينة / المنطقة" required error={err.city}><input className="input" value={f.city} onChange={set('city')} /></Field>
           </div>
-          <Field label="العنوان بالتفصيل" required error={err.address}><textarea className="input" rows={3} value={f.address} onChange={set('address')} placeholder="الشارع، رقم العمارة، الدور، علامة مميزة" /></Field>
-          <Field label="ملاحظات (اختياري)"><textarea className="input" rows={2} value={f.notes} onChange={set('notes')} /></Field>
+          <Field hint={hint('address')} label="العنوان بالتفصيل" required error={err.address}><textarea className="input" rows={3} value={f.address} onChange={set('address')} placeholder="الشارع، رقم العمارة، الدور، علامة مميزة" /></Field>
+          <Field hint={hint('notes')} label="ملاحظات (اختياري)"><textarea className="input" rows={2} value={f.notes} onChange={set('notes')} /></Field>
           {SITE.messenger ? (
             <button type="submit" className="btn btn-primary btn-lg block">تأكيد الطلب عبر ماسنجر</button>
           ) : (
@@ -131,13 +193,16 @@ export default function Checkout() {
   );
 }
 
-function Field({ label, error, required, children }: { label: string; error?: string; required?: boolean; children: React.ReactNode }) {
+function Field({ label, error, required, hint, children }: { label: string; error?: string; required?: boolean; hint?: React.ReactNode; children: React.ReactNode }) {
   return (
+    <div className="field-box">
     <label className={`field ${error ? 'has-error' : ''}`}>
       <span>{label}{required && <b style={{ color: '#e00000', marginInlineStart: 4 }} aria-hidden>*</b>}</span>
       {children}
       {error && <em>{error}</em>}
     </label>
+      {hint}
+    </div>
   );
 }
 
