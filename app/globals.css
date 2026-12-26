@@ -350,3 +350,19 @@ h2 { font-size: clamp(1.35rem, 3vw, 1.75rem); }
 
 /* الموبايل فقط: إخفاء زرار "تصفّح التصنيفات" */
 @media (max-width: 640px) { .hero-cta .btn-ghost { display: none; } }
+
+/* ===== ضبط جميع مقاسات الموبايل ===== */
+@media (max-width: 640px) {
+  /* خط 16px في الخانات يمنع الآيفون من تكبير الصفحة لوحده */
+  input, select, textarea, .input, .search input { font-size: 16px !important; }
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+}
+/* الشاشات الضيقة: الشريط العلوي يفضل في سطر واحد */
+@media (max-width: 380px) {
+  .header-main { column-gap: 6px; }
+  .header-main .logo-img { height: 34px; }
+  .header-actions { gap: 4px; }
+  .header-actions > button:first-child, .header-actions > a:first-child { padding: 6px 10px; font-size: .8rem; }
+  .header .icon-btn, .header .cart-btn { padding: 4px; }
+  .hero-books { zoom: .85; }
+}
