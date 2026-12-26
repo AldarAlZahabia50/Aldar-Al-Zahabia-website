@@ -55,21 +55,34 @@ export default function Checkout() {
     };
   }, []);
 
+  // نحفظ مع كل تغيير، لأن بعض المتصفحات مش بتبلغنا لما الصفحة تتقفل
+  useEffect(() => { if (Object.values(f).some(Boolean)) writeSaved(f); }, [f]);
+
   // الاختيار اللي بيظهر تحت الخانة
   const hint = (k: keyof Form) => {
     const v = saved[k];
     if (!v || f[k] === v) return null;
     return (
       <button type="button" className="saved-chip" onClick={() => setF((p) => ({ ...p, [k]: v }))}>
-        <small>استخدام بياناتي السابقة:</small> <b dir="auto">{v}</b>
+        <small>سبق استخدامه:</small> <b dir="auto">{v}</b>
       </button>
     );
   };
   const hasSaved = Object.keys(saved).length > 0;
-  const fillAll = () => setF((p) => ({ ...p, ...saved }));
+  // نقرأ أحدث بيانات محفوظة وقت الضغط، مش اللي كانت موجودة وقت فتح الصفحة
+  const fillAll = () => {
+    const d = { ...saved, ...readSaved() };
+    setSaved(d);
+    setF((p) => ({ ...p, ...d }));
+  };
   const forget = () => {
-    try { localStorage.removeItem(SAVED_KEY); } catch {}
+    // لازم نفضّي الخانات كمان، وإلا هتتحفظ تاني من أول وجديد
+    const empty: Form = { name: '', phone: '', phone2: '', gov: '', city: '', address: '', notes: '' };
+    latest.current = empty;
+    setF(empty);
+    setErr({});
     setSaved({});
+    try { localStorage.removeItem(SAVED_KEY); } catch {}
   };
 
   const validate = () => {
@@ -142,7 +155,7 @@ export default function Checkout() {
         <form className="co-form" onSubmit={submit} onBlur={() => writeSaved(latest.current)} noValidate>
           {hasSaved && (
             <div className="saved-bar">
-              <button type="button" className="btn btn-outline btn-sm" onClick={fillAll}>املأ كل بياناتي المحفوظة</button>
+              <button type="button" className="btn btn-outline btn-sm" onClick={fillAll}>استخدام بياناتي السابقة</button>
               <button type="button" className="saved-forget" onClick={forget}>امسح البيانات المحفوظة</button>
             </div>
           )}
