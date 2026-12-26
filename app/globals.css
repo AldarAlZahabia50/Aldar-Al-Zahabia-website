@@ -335,3 +335,18 @@ h2 { font-size: clamp(1.35rem, 3vw, 1.75rem); }
   .hero .trust { order: 3; }
   .buy-actions { flex-direction: column; }
 }
+
+/* ===== البيانات المحفوظة في صفحة إتمام الطلب ===== */
+.field-box { display: grid; gap: 6px; align-content: start; min-width: 0; }
+.saved-chip { justify-self: start; max-width: 100%; border: 1px dashed var(--gold); background: var(--paper); border-radius: 10px; padding: 6px 12px; font: inherit; font-size: .85rem; cursor: pointer; text-align: start; color: var(--ink); overflow-wrap: anywhere; }
+.saved-chip small { color: var(--muted); }
+.saved-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.saved-forget { border: 0; background: none; font: inherit; font-size: .82rem; color: var(--muted); text-decoration: underline; cursor: pointer; }
+
+/* على الموبايل بس: إخفاء زرار "تصفّح التصنيفات" */
+@media (max-width: 640px) {
+  .hero-cta a[href="#categories"] { display: none; }
+}
+
+/* الموبايل فقط: إخفاء زرار "تصفّح التصنيفات" */
+@media (max-width: 640px) { .hero-cta .btn-ghost { display: none; } }
