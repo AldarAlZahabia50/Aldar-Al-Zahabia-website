@@ -13,33 +13,20 @@
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  border-radius: 14px;
-  border: 1.5px solid var(--maroon-d);
-  background: linear-gradient(180deg, #fffdf8 0%, #f3e9d6 100%);
-  box-shadow:
-    0 2px 0 rgba(107, 84, 41, .25),
-    0 6px 14px rgba(36, 26, 22, .22),
-    inset 0 1px 0 rgba(255, 255, 255, .9);
-  transition: transform .15s, box-shadow .15s, opacity .2s;
+  border-radius: 50%;
+  border: 1px solid #e6e2d8;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(36, 26, 22, .1);
+  transition: box-shadow .15s, opacity .2s;
 }
-.arrow:hover {
-  transform: translateY(-50%) scale(1.07);
-  box-shadow:
-    0 2px 0 rgba(107, 84, 41, .25),
-    0 9px 18px rgba(36, 26, 22, .28),
-    inset 0 1px 0 rgba(255, 255, 255, .9);
-}
-.arrow:active { transform: translateY(-50%) scale(.96); }
+.arrow:hover { box-shadow: 0 3px 10px rgba(36, 26, 22, .16); }
 .arrow:disabled { opacity: 0; pointer-events: none; }
 
 .right { right: -12px; }
 .left { left: -12px; }
 
-.arrow svg {
-  width: 30px;
-  height: 30px;
-  filter: drop-shadow(0 2px 2px rgba(36, 26, 22, .35));
-}
+.arrow svg { width: 18px; height: 18px; }
+.arrow svg path { fill: #a8850c; stroke: #a8850c; }
 
 /* الأسهم تظهر بس على الأجهزة اللي فيها ماوس */
 @media (hover: hover) and (pointer: fine) {
