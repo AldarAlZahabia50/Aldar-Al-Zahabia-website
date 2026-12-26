@@ -68,21 +68,19 @@ export default function Checkout() {
       </button>
     );
   };
-  const hasSaved = Object.keys(saved).length > 0;
   // نقرأ أحدث بيانات محفوظة وقت الضغط، مش اللي كانت موجودة وقت فتح الصفحة
   const fillAll = () => {
     const d = { ...saved, ...readSaved() };
     setSaved(d);
     setF((p) => ({ ...p, ...d }));
   };
-  const forget = () => {
-    // لازم نفضّي الخانات كمان، وإلا هتتحفظ تاني من أول وجديد
+  // بيفضّي الخانات بس، والبيانات المحفوظة بتفضل موجودة علشان تترجع بضغطة
+  const clearFields = () => {
     const empty: Form = { name: '', phone: '', phone2: '', gov: '', city: '', address: '', notes: '' };
     latest.current = empty;
     setF(empty);
     setErr({});
-    setSaved({});
-    try { localStorage.removeItem(SAVED_KEY); } catch {}
+    setSaved(readSaved());
   };
 
   const validate = () => {
@@ -129,7 +127,8 @@ export default function Checkout() {
       <div className="container narrow center">
         <div className="success">✓</div>
         <h1>شكرًا يا {f.name.split(' ')[0]}!</h1>
-        <p>اتفتح معاك ماسنجر صفحة الدار. رسالة طلبك اتنسخت تلقائي — <b>الصقها في المحادثة وابعتها</b> عشان نأكد معاك الطلب ومعاد التوصيل.</p>
+        <p><b>تم إرسال طلبك، وسيتم الرد عليك في أقرب وقت لتأكيد الطلب وموعد التوصيل.</b></p>
+        <p className="muted small">لو رسالة الطلب مش ظاهرة في ماسنجر، الصقها في المحادثة واضغط إرسال.</p>
         <textarea className="input" rows={8} readOnly value={msg} dir="rtl" style={{ margin: '12px 0' }} />
         <button type="button" className="btn btn-outline btn-lg block" onClick={() => { copyText(msg); setCopied(true); }}>{copied ? 'تم النسخ ✓' : 'انسخ الرسالة تاني'}</button>
         <a href={`https://m.me/${SITE.messenger}`} target="_blank" rel="noopener" className="btn btn-primary btn-lg block" style={{ margin: '10px 0' }}>افتح ماسنجر</a>
@@ -153,12 +152,10 @@ export default function Checkout() {
       <header className="page-head"><h1>إتمام الطلب</h1><p className="muted">الدفع عند الاستلام · هنتواصل معاك لتأكيد الطلب</p></header>
       <div className="checkout">
         <form className="co-form" onSubmit={submit} onBlur={() => writeSaved(latest.current)} noValidate>
-          {hasSaved && (
-            <div className="saved-bar">
-              <button type="button" className="btn btn-outline btn-sm" onClick={fillAll}>استخدام بياناتي السابقة</button>
-              <button type="button" className="saved-forget" onClick={forget}>امسح البيانات المحفوظة</button>
-            </div>
-          )}
+          <div className="saved-bar">
+            <button type="button" className="btn btn-outline btn-sm" onClick={fillAll}>استخدام بياناتي السابقة</button>
+            <button type="button" className="saved-forget" onClick={clearFields}>مسح الخانات</button>
+          </div>
           <Field hint={hint('name')} label="الاسم بالكامل" required error={err.name}><input className="input" value={f.name} onChange={set('name')} autoComplete="name" /></Field>
           <div className="two">
             <Field hint={hint('phone')} label="رقم الموبايل" required error={err.phone}><input className="input" value={f.phone} onChange={set('phone')} inputMode="tel" autoComplete="tel" placeholder="01xxxxxxxxx" dir="ltr" /></Field>
