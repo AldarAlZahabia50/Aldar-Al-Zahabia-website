@@ -375,3 +375,4 @@ h2 { font-size: clamp(1.35rem, 3vw, 1.75rem); }
 .btn-primary,.hero-cta .btn:first-child{box-shadow:0 2px 8px rgba(90,60,0,.3)}
 .btn-primary:not(.hero-cta .btn),.btn-gold,.search button,.chip.active,.cart-badge{background:#a8850c!important;box-shadow:none}
 .card{background:#f6f4ef!important;border:2px solid #e6e2d8!important}
+.hero .hero-cta .btn-gold{color:#000}
