@@ -14,6 +14,7 @@ export type Row = {
   title: string;
   author: string | null;
   price: number | null;
+  sale_price: number | null;
   description: string | null;
   category_id: number | null;
   cover_url: string | null;
@@ -124,6 +125,22 @@ export async function deleteBook(id: number): Promise<void> {
   const r = await call(`/rest/v1/books?id=eq.${id}`, { method: 'DELETE', headers: { Prefer: 'return=representation' } });
   const rows = (await r.json()) as Row[];
   if (!rows.length) throw new Error('الحذف ما تمّش (تأكد إنك مسجّل دخول بحساب الأدمن)');
+}
+
+// ───────── خصم المعرض ─────────
+export async function getSaleOn(): Promise<boolean> {
+  const r = await call('/rest/v1/store_settings?select=sale_on&id=eq.1');
+  return ((await r.json()) as { sale_on: boolean }[])[0]?.sale_on === true;
+}
+
+export async function setSaleOn(on: boolean): Promise<void> {
+  const r = await call('/rest/v1/store_settings?id=eq.1', { method: 'PATCH', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ sale_on: on }) });
+  if (!((await r.json()) as unknown[]).length) throw new Error('الإعداد ما اتحفظش (تأكد إن إيميل الأدمن مكتوب صح في كود SQL)');
+}
+
+/** بيمسح السعر بعد الخصم من كل الكتب مرة واحدة. السعر الأصلي مبيتغيّرش. */
+export async function clearAllSales(): Promise<void> {
+  await call('/rest/v1/books?sale_price=not.is.null', { method: 'PATCH', body: JSON.stringify({ sale_price: null }) });
 }
 
 export type Cat = { id: number; slug: string; name: string; blurb: string | null; icon: string | null; sort_order: number };

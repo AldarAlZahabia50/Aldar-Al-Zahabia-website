@@ -11,6 +11,8 @@ export type Book = {
   description: string;
   cover: string | null;
   price: number | null;
+  /** السعر الأصلي: موجود بس لو فيه خصم شغّال، وساعتها price بيبقى السعر بعد الخصم. */
+  oldPrice?: number | null;
 };
 
 export type Category = { id: number; slug: string; name: string; blurb: string; icon: string };
@@ -85,6 +87,7 @@ type Row = {
   title: string;
   author: string | null;
   price: number | string | null;
+  sale_price?: number | string | null;
   description: string | null;
   cover_url: string | null;
   is_bestseller: boolean | null;
@@ -95,7 +98,13 @@ type CatRow = { id: number; slug: string; name: string; blurb: string | null; ic
 
 const LOCAL = localData as Book[];
 
-function fromRow(r: Row): Book {
+const num = (v: number | string | null | undefined) => (v === null || v === undefined || v === '' ? null : Number(v));
+
+function fromRow(r: Row, saleOn: boolean): Book {
+  const price = num(r.price);
+  const sale = saleOn ? num(r.sale_price) : null;
+  // الخصم بيظهر بس لو السعر الجديد أقل من القديم
+  const hasSale = price !== null && sale !== null && sale > 0 && sale < price;
   return {
     id: r.id,
     slug: String(r.id),
@@ -106,7 +115,8 @@ function fromRow(r: Row): Book {
     bestseller: !!r.is_bestseller,
     description: r.description ?? '',
     cover: r.cover_url || null,
-    price: r.price === null || r.price === '' || r.price === undefined ? null : Number(r.price),
+    price: hasSale ? sale : price,
+    oldPrice: hasSale ? price : null,
   };
 }
 
@@ -123,10 +133,19 @@ async function sb<T>(path: string): Promise<T | null> {
   }
 }
 
+/** هل خصم المعرض متفعّل من لوحة التحكم؟ لو حصل أي خطأ بنعتبره مقفول. */
+async function getSaleOn(): Promise<boolean> {
+  const rows = await sb<{ sale_on: boolean }[]>('store_settings?select=sale_on&id=eq.1');
+  return Array.isArray(rows) && rows[0]?.sale_on === true;
+}
+
 export async function getBooks(): Promise<Book[]> {
-  const rows = await sb<Row[]>('books?select=*,categories(slug,name)&order=id.asc&limit=5000');
+  const [rows, saleOn] = await Promise.all([
+    sb<Row[]>('books?select=*,categories(slug,name)&order=id.asc&limit=5000'),
+    getSaleOn(),
+  ]);
   if (!Array.isArray(rows) || rows.length === 0) return withSlugs(LOCAL);
-  return withSlugs(rows.map(fromRow));
+  return withSlugs(rows.map((r) => fromRow(r, saleOn)));
 }
 
 export async function getCategories(): Promise<Category[]> {

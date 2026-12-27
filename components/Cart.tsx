@@ -7,7 +7,7 @@ import type { Book } from '@/lib/books';
 import { SITE } from '@/lib/site';
 import Cover from './Cover';
 
-export type CartItem = { id: number; slug: string; title: string; author: string; cover: string | null; price: number | null; qty: number };
+export type CartItem = { id: number; slug: string; title: string; author: string; cover: string | null; price: number | null; oldPrice?: number | null; qty: number };
 
 type Ctx = {
   items: CartItem[];
@@ -24,8 +24,16 @@ type Ctx = {
 const CartCtx = createContext<Ctx | null>(null);
 const KEY = 'dz-cart-v1';
 
-export function CartProvider({ children }: { children: ReactNode }) {
-  const [items, setItems] = useState<CartItem[]>([]);
+export function CartProvider({ children, books }: { children: ReactNode; books: Book[] }) {
+  const [saved, setItems] = useState<CartItem[]>([]);
+  // السعر دايمًا من بيانات الموقع الحالية، مش من اللي اتحفظ في السلة (عشان الخصم يبدأ وينتهي صح)
+  const items = useMemo(() => {
+    const now = new Map(books.map((b) => [b.id, b]));
+    return saved.map((i) => {
+      const b = now.get(i.id);
+      return b ? { ...i, price: b.price, oldPrice: b.oldPrice ?? null } : i;
+    });
+  }, [saved, books]);
   const [open, setOpen] = useState(false);
   const [ready, setReady] = useState(false);
 
@@ -33,7 +41,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     try { setItems(JSON.parse(localStorage.getItem(KEY) || '[]')); } catch {}
     setReady(true);
   }, []);
-  useEffect(() => { if (ready) localStorage.setItem(KEY, JSON.stringify(items)); }, [items, ready]);
+  useEffect(() => { if (ready) localStorage.setItem(KEY, JSON.stringify(saved)); }, [saved, ready]);
   useEffect(() => { document.body.style.overflow = open ? 'hidden' : ''; }, [open]);
 
   const value = useMemo<Ctx>(() => {
@@ -48,7 +56,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
         setItems((prev) => {
           const ex = prev.find((i) => i.id === b.id);
           if (ex) return prev.map((i) => (i.id === b.id ? { ...i, qty: i.qty + 1 } : i));
-          return [...prev, { id: b.id, slug: b.slug, title: b.title, author: b.author, cover: b.cover, price: b.price, qty: 1 }];
+          return [...prev, { id: b.id, slug: b.slug, title: b.title, author: b.author, cover: b.cover, price: b.price, oldPrice: b.oldPrice, qty: 1 }];
         });
       },
       setQty: (id, qty) => setItems((prev) => (qty <= 0 ? prev.filter((i) => i.id !== id) : prev.map((i) => (i.id === id ? { ...i, qty } : i)))),
@@ -143,7 +151,12 @@ function CartDrawer() {
                   <div className="drawer-info">
                     <Link href={`/book/${i.slug}`} onClick={() => setOpen(false)}><b>{i.title}</b></Link>
                     <small>{i.author}</small>
-                    {i.price != null && <small className="price">{money(i.price)}</small>}
+                    {i.price != null && (
+                      <small className="price">
+                        {money(i.price)}
+                        {i.oldPrice != null && <del className="old-price">{money(i.oldPrice)}</del>}
+                      </small>
+                    )}
                     <div className="qty">
                       <button type="button" onClick={() => setQty(i.id, i.qty + 1)} aria-label="زيادة">+</button>
                       <span>{i.qty.toLocaleString('ar-EG')}</span>

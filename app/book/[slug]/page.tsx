@@ -91,7 +91,12 @@ export default async function BookPage({ params }: { params: Promise<{ slug: str
             <div><dt>التصنيف</dt><dd><Link href={`/category/${book.categorySlug}`}>{book.category}</Link></dd></div>
             <div><dt>الناشر</dt><dd>{SITE.name}</dd></div>
           </dl>
-          {book.price != null && <p className="pdp-price">{book.price.toLocaleString('ar-EG')} {SITE.currency}</p>}
+          {book.price != null && (
+            <p className="pdp-price">
+              {book.price.toLocaleString('ar-EG')} {SITE.currency}
+              {book.oldPrice != null && <del className="old-price">{book.oldPrice.toLocaleString('ar-EG')} {SITE.currency}</del>}
+            </p>
+          )}
           <div className="pdp-buy">
             <AddToCart book={book} big />
           </div>

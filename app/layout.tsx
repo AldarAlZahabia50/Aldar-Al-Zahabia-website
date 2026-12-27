@@ -67,7 +67,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <html lang="ar" dir="rtl" className={`${amiri.variable} ${plex.variable}`}>
       <body>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(orgJsonLd) }} />
-        <CartProvider>
+        <CartProvider books={slim(books)}>
           <Header books={slim(books)} categories={categories} />
           <main>{children}</main>
           <footer className="footer">

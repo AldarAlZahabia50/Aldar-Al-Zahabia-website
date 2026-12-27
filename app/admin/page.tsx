@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { SITE } from '@/lib/site';
 import {
   AuthError, compressCover, configured, createBook, createCategory, deleteBook, deleteCategory, listBooks,
-  listCategories, loadSession, refreshSite, signIn, signOut, updateBook, updateCategory, uploadCover,
+  listCategories, loadSession, refreshSite, getSaleOn, setSaleOn, clearAllSales, signIn, signOut, updateBook, updateCategory, uploadCover,
   type Cat, type CatDraft, type Draft, type Row,
 } from './sb';
 import './admin.css';
@@ -18,6 +18,7 @@ export default function AdminPage() {
   const [books, setBooks] = useState<Row[]>([]);
   const [cats, setCats] = useState<Cat[]>([]);
   const [loading, setLoading] = useState(false);
+  const [saleOn, setSaleState] = useState(false);
   const [q, setQ] = useState('');
   const [catFilter, setCatFilter] = useState('');
   const [editing, setEditing] = useState<{ id: number | null; draft: Draft } | null>(null);
@@ -43,6 +44,8 @@ export default function AdminPage() {
     setLoading(true);
     const data = await guard(async () => ({ b: await listBooks(), c: await listCategories() }));
     if (data) { setBooks(data.b); setCats(data.c); }
+    const on = await guard(getSaleOn);
+    if (on !== undefined) setSaleState(on);
     setLoading(false);
   }, [guard]);
 
@@ -92,9 +95,28 @@ export default function AdminPage() {
     });
   };
 
+  const saleCount = books.filter((b) => b.sale_price != null).length;
+
+  const toggleSale = () => guard(async () => {
+    await setSaleOn(!saleOn);
+    setSaleState(!saleOn);
+    await refreshSite();
+    say(!saleOn ? 'خصم المعرض اشتغل على الموقع' : 'خصم المعرض اتقفل، والأسعار رجعت زي ما كانت');
+  });
+
+  const clearSales = () => {
+    if (!window.confirm('متأكد إنك عايز تمسح «السعر بعد الخصم» من كل الكتب؟ مش هتقدر ترجعه. السعر الأصلي مش هيتغير.')) return;
+    guard(async () => {
+      await clearAllSales();
+      await refreshSite();
+      await reload();
+      say('اتمسحت أسعار الخصم من كل الكتب');
+    });
+  };
+
   const newBook = () => {
     if (!cats.length) { say('ضيف تصنيف واحد على الأقل الأول من تاب التصنيفات', true); setTab('cats'); return; }
-    setEditing({ id: null, draft: { title: '', author: '', price: null, description: '', category_id: Number(catFilter) || cats[0].id, cover_url: null, is_bestseller: false } });
+    setEditing({ id: null, draft: { title: '', author: '', price: null, sale_price: null, description: '', category_id: Number(catFilter) || cats[0].id, cover_url: null, is_bestseller: false } });
   };
 
   return (
@@ -118,6 +140,11 @@ export default function AdminPage() {
       {tab === 'books' && (
         <>
           <div className="filters">
+            <label className="check"><input type="checkbox" checked={saleOn} onChange={toggleSale} /> <b>تفعيل خصم المعرض</b></label>
+            <span className="muted small">{saleCount.toLocaleString('ar-EG')} كتاب ليه سعر بعد الخصم</span>
+            <button className="btn btn-sm adm-del" onClick={clearSales} disabled={!saleCount}>مسح كل أسعار الخصم</button>
+          </div>
+          <div className="filters">
             <input className="input" value={q} onChange={(e) => setQ(e.target.value)} placeholder="ابحث باسم الكتاب أو المؤلف" aria-label="بحث" />
             <select className="input" value={catFilter} onChange={(e) => setCatFilter(e.target.value)} aria-label="التصنيف">
               <option value="">كل التصنيفات</option>
@@ -135,12 +162,15 @@ export default function AdminPage() {
                     <b>{b.title}</b>
                     <span className="muted small">{b.author} · {catName.get(b.category_id ?? -1) ?? 'بدون تصنيف'}</span>
                   </div>
-                  <div className="adm-price">{b.price != null ? `${Number(b.price).toLocaleString('ar-EG')} ${SITE.currency}` : 'بدون سعر'}</div>
+                  <div className="adm-price">
+                    {b.price != null ? `${Number(b.price).toLocaleString('ar-EG')} ${SITE.currency}` : 'بدون سعر'}
+                    {b.sale_price != null && <div className="muted small">بعد الخصم: {Number(b.sale_price).toLocaleString('ar-EG')}</div>}
+                  </div>
                   <label className="check adm-best">
                     <input type="checkbox" checked={b.is_bestseller} onChange={() => toggleBest(b)} /> الأكثر مبيعًا
                   </label>
                   <div className="adm-btns">
-                    <button className="btn btn-outline btn-sm" onClick={() => setEditing({ id: b.id, draft: { title: b.title, author: b.author ?? '', price: b.price, description: b.description ?? '', category_id: b.category_id, cover_url: b.cover_url, is_bestseller: b.is_bestseller } })}>تعديل</button>
+                    <button className="btn btn-outline btn-sm" onClick={() => setEditing({ id: b.id, draft: { title: b.title, author: b.author ?? '', price: b.price, sale_price: b.sale_price, description: b.description ?? '', category_id: b.category_id, cover_url: b.cover_url, is_bestseller: b.is_bestseller } })}>تعديل</button>
                     <button className="btn btn-sm adm-del" onClick={() => remove(b)}>حذف</button>
                   </div>
                 </li>
@@ -319,6 +349,7 @@ function Editor({ id, initial, cats, onClose, onSaved, guard }: {
 }) {
   const [d, setD] = useState<Draft>(initial);
   const [price, setPrice] = useState(initial.price != null ? String(initial.price) : '');
+  const [salePrice, setSalePrice] = useState(initial.sale_price != null ? String(initial.sale_price) : '');
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(initial.cover_url);
   const [err, setErr] = useState('');
@@ -345,11 +376,14 @@ function Editor({ id, initial, cats, onClose, onSaved, guard }: {
     if (!d.category_id) { setErr('اختار التصنيف'); return; }
     const p = price.trim() === '' ? null : Number(price);
     if (p !== null && (!Number.isFinite(p) || p < 0)) { setErr('السعر لازم يكون رقم'); return; }
+    const sp = salePrice.trim() === '' ? null : Number(salePrice);
+    if (sp !== null && (!Number.isFinite(sp) || sp <= 0)) { setErr('السعر بعد الخصم لازم يكون رقم أكبر من صفر'); return; }
+    if (sp !== null && (p === null || sp >= p)) { setErr('السعر بعد الخصم لازم يكون أقل من السعر الأصلي'); return; }
     setErr(''); setBusy(true);
     const ok = await guard(async () => {
       let cover = d.cover_url;
       if (file) cover = await uploadCover(await compressCover(file));
-      const body: Draft = { ...d, title: d.title.trim(), author: (d.author ?? '').trim(), description: (d.description ?? '').trim(), price: p, cover_url: cover };
+      const body: Draft = { ...d, title: d.title.trim(), author: (d.author ?? '').trim(), description: (d.description ?? '').trim(), price: p, sale_price: sp, cover_url: cover };
       if (id === null) await createBook(body); else await updateBook(id, body);
       await refreshSite();
       return true;
@@ -385,6 +419,7 @@ function Editor({ id, initial, cats, onClose, onSaved, guard }: {
               </label>
               <label>السعر ({SITE.currency})<input className="input" inputMode="decimal" value={price} onChange={(e) => setPrice(e.target.value)} dir="ltr" /></label>
             </div>
+            <label>السعر بعد الخصم ({SITE.currency}) - سيبها فاضية لو مفيش خصم<input className="input" inputMode="decimal" value={salePrice} onChange={(e) => setSalePrice(e.target.value)} dir="ltr" /></label>
             <label>نبذة عن الكتاب<textarea className="input" rows={6} value={d.description ?? ''} onChange={(e) => set('description', e.target.value)} /></label>
             <label className="check"><input type="checkbox" checked={d.is_bestseller} onChange={(e) => set('is_bestseller', e.target.checked)} /> من الأكثر مبيعًا</label>
           </div>

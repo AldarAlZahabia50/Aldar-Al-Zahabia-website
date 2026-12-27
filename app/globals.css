@@ -376,3 +376,7 @@ h2 { font-size: clamp(1.35rem, 3vw, 1.75rem); }
 .btn-primary:not(.hero-cta .btn),.btn-gold,.search button,.chip.active,.cart-badge{background:#a8850c!important;box-shadow:none}
 .card{background:#f6f4ef!important;border:2px solid #e6e2d8!important}
 .hero .hero-cta .btn-gold{color:#000}
+
+/* خصم المعرض: السعر القديم مشطوب وأصغر */
+.old-price { color: var(--muted); font-size: .75em; font-weight: 400; text-decoration: line-through; margin-inline-end: 6px; }
+.pdp-price .old-price, .drawer-info .old-price { margin-inline-start: 8px; }

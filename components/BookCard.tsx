@@ -16,7 +16,10 @@ export default function BookCard({ book, priority }: { book: Book; priority?: bo
         <Link href={`/book/${book.slug}`} className="card-title">{book.title}</Link>
         <span className="card-author">{book.author}</span>
         <div className="card-foot">
-          <span className="card-price">{book.price != null ? `${book.price.toLocaleString('ar-EG')} ${SITE.currency}` : ''}</span>
+          <span className="card-price">
+            {book.oldPrice != null && <del className="old-price">{book.oldPrice.toLocaleString('ar-EG')} {SITE.currency}</del>}
+            {book.price != null ? `${book.price.toLocaleString('ar-EG')} ${SITE.currency}` : ''}
+          </span>
           <AddToCart book={book} />
         </div>
       </div>
