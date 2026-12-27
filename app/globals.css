@@ -384,3 +384,9 @@ h2 { font-size: clamp(1.35rem, 3vw, 1.75rem); }
 /* خط الأسعار */
 .card-price, .pdp-price, .drawer-info .price, .drawer-foot .row, .co-summary .row, .adm-price, .old-price { font-family: var(--f-price), var(--f-body), sans-serif; }
 .card-price { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 4px; }
+
+/* شريط معرض القاهرة للكتاب */
+.fair-strip { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; column-gap: 10px; padding: 6px 12px; background: var(--ink); border-bottom: 2px solid var(--gold); color: var(--gold-l); font-size: .9rem; font-weight: 700; text-align: center; }
+.fair-strip b { color: #fff; }
+.fair-strip i { font-style: normal; color: var(--gold); }
+@media (max-width: 640px) { .fair-strip { font-size: .76rem; column-gap: 6px; } .fair-visit { display: none; } }

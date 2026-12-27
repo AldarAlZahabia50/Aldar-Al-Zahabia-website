@@ -134,7 +134,7 @@ async function sb<T>(path: string): Promise<T | null> {
 }
 
 /** هل خصم المعرض متفعّل من لوحة التحكم؟ لو حصل أي خطأ بنعتبره مقفول. */
-async function getSaleOn(): Promise<boolean> {
+export async function getSaleOn(): Promise<boolean> {
   const rows = await sb<{ sale_on: boolean }[]>('store_settings?select=sale_on&id=eq.1');
   return Array.isArray(rows) && rows[0]?.sale_on === true;
 }

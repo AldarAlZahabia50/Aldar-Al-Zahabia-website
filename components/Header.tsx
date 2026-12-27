@@ -104,7 +104,7 @@ const HEADER_CSS = `
 }
 `;
 
-export default function Header({ books, categories }: { books: Book[]; categories: Category[] }) {
+export default function Header({ books, categories, fair }: { books: Book[]; categories: Category[]; fair: boolean }) {
   const router = useRouter();
   const [q, setQ] = useState('');
   const [menu, setMenu] = useState(false);
@@ -152,6 +152,14 @@ export default function Header({ books, categories }: { books: Book[]; categorie
 
   return (
     <header className="header">
+      {/* شريط معرض الكتاب: بيظهر ويختفي مع «تفعيل خصم المعرض» في لوحة التحكم */}
+      {fair && (
+        <div className="fair-strip">
+          <b>خصومات معرض القاهرة الدولي للكتاب</b>
+          <i aria-hidden>✦</i>
+          <span><span className="fair-visit">زورونا في </span>قاعة 1 · جناح <bdi dir="ltr">A-24</bdi></span>
+        </div>
+      )}
       <style>{HEADER_CSS}</style>
       <div className="container header-main">
         <button type="button" className="icon-btn menu-btn" onClick={() => setMenu(!menu)} aria-label="القائمة" aria-expanded={menu}>

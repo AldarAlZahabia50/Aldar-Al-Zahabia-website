@@ -3,7 +3,7 @@ import { Almarai, Amiri, IBM_Plex_Sans_Arabic } from 'next/font/google';
 import Link from 'next/link';
 import Header from '@/components/Header';
 import { CartProvider } from '@/components/Cart';
-import { getBooks, getCategories, slim } from '@/lib/books';
+import { getBooks, getCategories, getSaleOn, slim } from '@/lib/books';
 import { SITE } from '@/lib/site';
 import './globals.css';
 
@@ -65,13 +65,13 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { themeColor: '#7a1f2b' };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const [books, categories] = await Promise.all([getBooks(), getCategories()]);
+  const [books, categories, saleOn] = await Promise.all([getBooks(), getCategories(), getSaleOn()]);
   return (
     <html lang="ar" dir="rtl" className={`${amiri.variable} ${plex.variable} ${almarai.variable}`}>
       <body>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(orgJsonLd) }} />
         <CartProvider books={slim(books)}>
-          <Header books={slim(books)} categories={categories} />
+          <Header books={slim(books)} categories={categories} fair={saleOn} />
           <main>{children}</main>
           <footer className="footer">
             <div className="container footer-grid">
