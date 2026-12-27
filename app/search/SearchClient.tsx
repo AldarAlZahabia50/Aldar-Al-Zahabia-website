@@ -1,13 +1,12 @@
 'use client';
 
 import { useMemo, useState, useEffect } from 'react';
-import { useSearchParams, useRouter } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import BookCard from '@/components/BookCard';
 import { normalize, type Book, type Category } from '@/lib/books';
 
 export default function SearchClient({ books, categories }: { books: Book[]; categories: Category[] }) {
   const sp = useSearchParams();
-  const router = useRouter();
   const [q, setQ] = useState(sp.get('q') ?? '');
   const [cat, setCat] = useState(sp.get('cat') ?? '');
   const [best, setBest] = useState(sp.get('best') === '1');
@@ -31,7 +30,8 @@ export default function SearchClient({ books, categories }: { books: Book[]; cat
     if (nq) p.set('q', nq);
     if (nc) p.set('cat', nc);
     if (nb) p.set('best', '1');
-    router.replace(`/search?${p}`, { scroll: false });
+    // بنغيّر الرابط من غير ما نعيد تحميل الصفحة، عشان الحروف متضيعش وهو بيكتب
+    window.history.replaceState(null, '', `/search?${p}`);
   };
 
   return (

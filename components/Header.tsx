@@ -113,9 +113,12 @@ export default function Header({ books, categories, fair }: { books: Book[]; cat
   const wrapRef = useRef<HTMLDivElement>(null);
 
   const results = useMemo(() => {
-    const nq = normalize(q);
-    if (!nq) return [];
-    return books.filter((b) => normalize(b.title).includes(nq) || normalize(b.author).includes(nq)).slice(0, 6);
+    const terms = normalize(q).split(/\s+/).filter(Boolean);
+    if (!terms.length) return [];
+    return books.filter((b) => {
+      const hay = normalize(`${b.title} ${b.author}`);
+      return terms.every((t) => hay.includes(t));
+    }).slice(0, 6);
   }, [q, books]);
 
   useEffect(() => {

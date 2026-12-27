@@ -29,19 +29,23 @@ export function CartProvider({ children, books }: { children: ReactNode; books: 
   // السعر دايمًا من بيانات الموقع الحالية، مش من اللي اتحفظ في السلة (عشان الخصم يبدأ وينتهي صح)
   const items = useMemo(() => {
     const now = new Map(books.map((b) => [b.id, b]));
-    return saved.map((i) => {
+    // الكتاب المحذوف من الموقع مبيظهرش في السلة، والباقي بياخد أحدث اسم وسعر وغلاف
+    return saved.flatMap((i) => {
       const b = now.get(i.id);
-      return b ? { ...i, price: b.price, oldPrice: b.oldPrice ?? null } : i;
+      return b ? [{ id: b.id, slug: b.slug, title: b.title, author: b.author, cover: b.cover, price: b.price, oldPrice: b.oldPrice ?? null, qty: i.qty }] : [];
     });
   }, [saved, books]);
   const [open, setOpen] = useState(false);
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    try { setItems(JSON.parse(localStorage.getItem(KEY) || '[]')); } catch {}
+    try {
+      const d = JSON.parse(localStorage.getItem(KEY) || '[]');
+      if (Array.isArray(d)) setItems(d.filter((i) => i && typeof i.id === 'number' && i.qty > 0));
+    } catch {}
     setReady(true);
   }, []);
-  useEffect(() => { if (ready) localStorage.setItem(KEY, JSON.stringify(saved)); }, [saved, ready]);
+  useEffect(() => { if (!ready) return; try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch {} }, [saved, ready]);
   useEffect(() => { document.body.style.overflow = open ? 'hidden' : ''; }, [open]);
 
   const value = useMemo<Ctx>(() => {

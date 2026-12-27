@@ -2,12 +2,17 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { SITE } from '@/lib/site';
+import { normalize } from '@/lib/books';
 import {
   AuthError, compressCover, configured, createBook, createCategory, deleteBook, deleteCategory, listBooks,
   listCategories, loadSession, refreshSite, getSaleOn, setSaleOn, clearAllSales, signIn, signOut, updateBook, updateCategory, uploadCover,
   type Cat, type CatDraft, type Draft, type Row,
 } from './sb';
 import './admin.css';
+
+// بيقبل السعر بالأرقام العربي (١٥٠) زي الإنجليزي (150)
+const toNumber = (v: string) =>
+  Number(v.trim().replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).replace('٫', '.'));
 
 type Guard = <T>(fn: () => Promise<T>) => Promise<T | undefined>;
 
@@ -60,8 +65,8 @@ export default function AdminPage() {
   const catName = useMemo(() => new Map(cats.map((c) => [c.id, c.name])), [cats]);
 
   const shown = useMemo(() => {
-    const t = q.trim();
-    return books.filter((b) => (!catFilter || String(b.category_id) === catFilter) && (!t || `${b.title} ${b.author ?? ''}`.includes(t)));
+    const t = normalize(q);
+    return books.filter((b) => (!catFilter || String(b.category_id) === catFilter) && (!t || normalize(`${b.title} ${b.author ?? ''}`).includes(t)));
   }, [books, q, catFilter]);
 
   if (!ready) return null;
@@ -374,9 +379,9 @@ function Editor({ id, initial, cats, onClose, onSaved, guard }: {
   const save = async () => {
     if (!d.title.trim()) { setErr('اكتب اسم الكتاب'); return; }
     if (!d.category_id) { setErr('اختار التصنيف'); return; }
-    const p = price.trim() === '' ? null : Number(price);
+    const p = price.trim() === '' ? null : toNumber(price);
     if (p !== null && (!Number.isFinite(p) || p < 0)) { setErr('السعر لازم يكون رقم'); return; }
-    const sp = salePrice.trim() === '' ? null : Number(salePrice);
+    const sp = salePrice.trim() === '' ? null : toNumber(salePrice);
     if (sp !== null && (!Number.isFinite(sp) || sp <= 0)) { setErr('السعر بعد الخصم لازم يكون رقم أكبر من صفر'); return; }
     if (sp !== null && (p === null || sp >= p)) { setErr('السعر بعد الخصم لازم يكون أقل من السعر الأصلي'); return; }
     setErr(''); setBusy(true);

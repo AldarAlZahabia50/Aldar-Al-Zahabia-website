@@ -6,6 +6,10 @@ import { useCart, money } from '@/components/Cart';
 import Cover from '@/components/Cover';
 import { GOVERNORATES, SITE } from '@/lib/site';
 
+// بيحوّل الرقم لأرقام إنجليزي ويشيل كود مصر (+20) لو العميل كتبه
+const cleanPhone = (v: string) =>
+  v.replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).replace(/\D/g, '').replace(/^(0020|20)(?=1)/, '0');
+
 type Form = { name: string; phone: string; phone2: string; gov: string; city: string; address: string; notes: string };
 
 // ===== حفظ بيانات العميل على جهازه (عشان يختارها المرة الجاية) =====
@@ -86,7 +90,7 @@ export default function Checkout() {
   const validate = () => {
     const e: typeof err = {};
     if (f.name.trim().length < 3) e.name = 'اكتب الاسم بالكامل';
-    const digits = f.phone.replace(/[^\d٠-٩]/g, '').replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
+    const digits = cleanPhone(f.phone);
     if (!/^01[0125]\d{8}$/.test(digits)) e.phone = 'رقم موبايل مصري صحيح (11 رقم يبدأ بـ 01)';
     if (!f.gov) e.gov = 'اختار المحافظة';
     if (f.city.trim().length < 2) e.city = 'اكتب المدينة / المنطقة';
@@ -108,7 +112,7 @@ export default function Checkout() {
       ...(subtotal != null ? [`الإجمالي: ${money(subtotal - discount)}${discount ? ` بعد خصم ${money(discount)}` : ''}`] : []),
       '',
       `الاسم: ${f.name}`,
-      `الموبايل: ${f.phone}${f.phone2 ? ` / ${f.phone2}` : ''}`,
+      `الموبايل: ${cleanPhone(f.phone)}${f.phone2 ? ` / ${f.phone2}` : ''}`,
       `المحافظة: ${f.gov}${f.city ? ` - ${f.city}` : ''}`,
       `العنوان: ${f.address}`,
       ...(f.notes ? [`ملاحظات: ${f.notes}`] : []),
@@ -127,11 +131,11 @@ export default function Checkout() {
       <div className="container narrow center">
         <div className="success">✓</div>
         <h1>شكرًا يا {f.name.split(' ')[0]}!</h1>
-        <p><b>تم إرسال طلبك، وسيتم الرد عليك في أقرب وقت لتأكيد الطلب وموعد التوصيل.</b></p>
+        <p><b>فاضل خطوة واحدة: اضغط «إرسال» في ماسنجر عشان طلبك يوصلنا، وهنرد عليك في أقرب وقت.</b></p>
         <p className="muted small">لو رسالة الطلب مش ظاهرة في ماسنجر، الصقها في المحادثة واضغط إرسال.</p>
         <textarea className="input" rows={8} readOnly value={msg} dir="rtl" style={{ margin: '12px 0' }} />
         <button type="button" className="btn btn-outline btn-lg block" onClick={() => { copyText(msg); setCopied(true); }}>{copied ? 'تم النسخ ✓' : 'انسخ الرسالة تاني'}</button>
-        <a href={`https://m.me/${SITE.messenger}`} target="_blank" rel="noopener" className="btn btn-primary btn-lg block" style={{ margin: '10px 0' }}>افتح ماسنجر</a>
+        <a href={`https://m.me/${SITE.messenger}?text=${encodeURIComponent(msg)}`} onClick={() => copyText(msg)} target="_blank" rel="noopener" className="btn btn-primary btn-lg block" style={{ margin: '10px 0' }}>افتح ماسنجر</a>
         <Link href="/" className="btn btn-primary btn-lg">ارجع للرئيسية</Link>
       </div>
     );

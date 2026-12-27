@@ -105,10 +105,12 @@ export default async function BookPage({ params }: { params: Promise<{ slug: str
             <li>🚚 توصيل لكل محافظات مصر</li>
             {SITE.bundle && <li>📚 اشترِ {SITE.bundle.minQty.toLocaleString('ar-EG')} كتب وخد خصم {SITE.bundle.percent.toLocaleString('ar-EG')}٪</li>}
           </ul>
-          <section className="pdp-desc">
-            <h2>نبذة عن الكتاب</h2>
-            <p>{book.description}</p>
-          </section>
+          {book.description && (
+            <section className="pdp-desc">
+              <h2>نبذة عن الكتاب</h2>
+              <p>{book.description}</p>
+            </section>
+          )}
         </div>
       </div>
       <BookRow title="إصدارات أخرى قد تعجبك" books={related(books, book, 10)} />
