@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const from = lowestPrice(list);
   return {
     title: `شراء ${c.name} أونلاين`,
-    description: `تسوّق ${c.name} من الدار الذهبية للنشر والتوزيع: ${list.length} كتاب${from != null ? ` تبدأ من ${from} ج.م` : ''} — توصيل لكل محافظات مصر والدفع عند الاستلام. ${c.blurb}`,
+    description: `تسوّق ${c.name} من الدار الذهبية للنشر والتوزيع: ${list.length} كتاب${from != null ? ` تبدأ من ${from} جنيه` : ''} — توصيل لكل محافظات مصر والدفع عند الاستلام. ${c.blurb}`,
     alternates: { canonical: `/category/${slug}` },
   };
 }

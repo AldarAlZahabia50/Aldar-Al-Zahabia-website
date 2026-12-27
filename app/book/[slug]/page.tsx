@@ -23,7 +23,7 @@ const cut = (t: string, n: number) => {
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const b = getBook(await getBooks(), (await params).slug);
   if (!b) return {};
-  const price = b.price != null ? ` بسعر ${b.price} ج.م` : '';
+  const price = b.price != null ? ` بسعر ${b.price} ${SITE.currency}` : '';
   const lead = `اشترِ كتاب ${b.title} تأليف ${b.author} من ${SITE.name} للنشر والتوزيع${price} — توصيل لكل المحافظات والدفع عند الاستلام.`;
   const room = 230 - lead.length;
   const description = room > 60 && b.description ? `${lead} ${cut(b.description, room)}` : lead;

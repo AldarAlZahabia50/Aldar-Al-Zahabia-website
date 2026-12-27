@@ -380,3 +380,7 @@ h2 { font-size: clamp(1.35rem, 3vw, 1.75rem); }
 /* خصم المعرض: السعر القديم مشطوب وأصغر */
 .old-price { color: var(--muted); font-size: .75em; font-weight: 400; text-decoration: line-through; margin-inline-end: 6px; }
 .pdp-price .old-price, .drawer-info .old-price { margin-inline-start: 8px; }
+
+/* خط الأسعار */
+.card-price, .pdp-price, .drawer-info .price, .drawer-foot .row, .co-summary .row, .adm-price, .old-price { font-family: var(--f-price), var(--f-body), sans-serif; }
+.card-price { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 4px; }
