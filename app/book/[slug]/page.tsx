@@ -88,9 +88,10 @@ export default async function BookPage({ params }: { params: Promise<{ slug: str
         <div className="pdp-info">
           <h1>{book.title}</h1>
           <p className="pdp-author">تأليف: <Link href={`/search?q=${encodeURIComponent(book.author)}`}>{book.author}</Link></p>
-          <dl className="pdp-meta">
+          <dl className="pdp-meta" style={{ flexWrap: 'wrap' }}>
             <div><dt>التصنيف</dt><dd><Link href={`/category/${book.categorySlug}`}>{book.category}</Link></dd></div>
             <div><dt>الناشر</dt><dd>{SITE.name}</dd></div>
+            {book.volumes && <div><dt>عدد الأجزاء</dt><dd>{book.volumes}</dd></div>}
           </dl>
           {book.price != null && (
             <p className="pdp-price">
