@@ -386,7 +386,14 @@ h2 { font-size: clamp(1.35rem, 3vw, 1.75rem); }
 .card-price { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 4px; }
 
 /* شريط معرض القاهرة للكتاب */
-.fair-strip { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; column-gap: 10px; padding: 6px 12px; background: var(--ink); border-bottom: 2px solid var(--gold); color: var(--gold-l); font-size: .9rem; font-weight: 700; text-align: center; }
+.fair-strip { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; column-gap: 12px; padding: 7px 14px; background: var(--ink); border-bottom: 2px solid var(--gold); color: var(--gold-l); font-size: 1.08rem; font-weight: 700; text-align: center; }
 .fair-strip b { color: #fff; }
 .fair-strip i { font-style: normal; color: var(--gold); }
-@media (max-width: 640px) { .fair-strip { font-size: .76rem; column-gap: 6px; } .fair-visit { display: none; } }
+.fair-title-mobile { display: none; }
+@media (max-width: 640px) {
+  .fair-strip { flex-wrap: nowrap; white-space: nowrap; column-gap: 6px; padding: 7px 6px; font-size: min(.91rem, 4.1vw); }
+  .fair-visit, .fair-title-desktop { display: none; }
+  .fair-title-mobile { display: inline; }
+}
+/* العناوين والأسعار بنفس خط الموقع */
+:root { --f-display: var(--f-body); --f-price: var(--f-body); }
