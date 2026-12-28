@@ -397,3 +397,7 @@ h2 { font-size: clamp(1.35rem, 3vw, 1.75rem); }
 }
 /* العناوين والأسعار بنفس خط الموقع */
 :root { --f-display: var(--f-body); --f-price: var(--f-body); }
+
+/* شارة عدد الأجزاء */
+.vol-badge { position: absolute; top: 10px; right: 10px; z-index: 3; max-width: calc(100% - 20px); background: #e8b923; color: #241a16; font-size: .85rem; font-weight: 700; line-height: 1.7; padding: 2px 12px; border-radius: 99px; white-space: nowrap; overflow: hidden; }
+.vol-badge.below { top: 42px; }

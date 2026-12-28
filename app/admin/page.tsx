@@ -121,7 +121,7 @@ export default function AdminPage() {
 
   const newBook = () => {
     if (!cats.length) { say('ضيف تصنيف واحد على الأقل الأول من تاب التصنيفات', true); setTab('cats'); return; }
-    setEditing({ id: null, draft: { title: '', author: '', price: null, sale_price: null, description: '', category_id: Number(catFilter) || cats[0].id, cover_url: null, is_bestseller: false } });
+    setEditing({ id: null, draft: { title: '', author: '', price: null, sale_price: null, volumes: null, description: '', category_id: Number(catFilter) || cats[0].id, cover_url: null, is_bestseller: false } });
   };
 
   return (
@@ -175,7 +175,7 @@ export default function AdminPage() {
                     <input type="checkbox" checked={b.is_bestseller} onChange={() => toggleBest(b)} /> الأكثر مبيعًا
                   </label>
                   <div className="adm-btns">
-                    <button className="btn btn-outline btn-sm" onClick={() => setEditing({ id: b.id, draft: { title: b.title, author: b.author ?? '', price: b.price, sale_price: b.sale_price, description: b.description ?? '', category_id: b.category_id, cover_url: b.cover_url, is_bestseller: b.is_bestseller } })}>تعديل</button>
+                    <button className="btn btn-outline btn-sm" onClick={() => setEditing({ id: b.id, draft: { title: b.title, author: b.author ?? '', price: b.price, sale_price: b.sale_price, volumes: b.volumes ?? null, description: b.description ?? '', category_id: b.category_id, cover_url: b.cover_url, is_bestseller: b.is_bestseller } })}>تعديل</button>
                     <button className="btn btn-sm adm-del" onClick={() => remove(b)}>حذف</button>
                   </div>
                 </li>
@@ -388,7 +388,7 @@ function Editor({ id, initial, cats, onClose, onSaved, guard }: {
     const ok = await guard(async () => {
       let cover = d.cover_url;
       if (file) cover = await uploadCover(await compressCover(file));
-      const body: Draft = { ...d, title: d.title.trim(), author: (d.author ?? '').trim(), description: (d.description ?? '').trim(), price: p, sale_price: sp, cover_url: cover };
+      const body: Draft = { ...d, title: d.title.trim(), author: (d.author ?? '').trim(), description: (d.description ?? '').trim(), price: p, sale_price: sp, volumes: (d.volumes ?? '').trim() || null, cover_url: cover };
       if (id === null) await createBook(body); else await updateBook(id, body);
       await refreshSite();
       return true;
@@ -425,6 +425,7 @@ function Editor({ id, initial, cats, onClose, onSaved, guard }: {
               <label>السعر ({SITE.currency})<input className="input" inputMode="decimal" value={price} onChange={(e) => setPrice(e.target.value)} dir="ltr" /></label>
             </div>
             <label>السعر بعد الخصم ({SITE.currency}) - سيبها فاضية لو مفيش خصم<input className="input" inputMode="decimal" value={salePrice} onChange={(e) => setSalePrice(e.target.value)} dir="ltr" /></label>
+            <label>عدد الأجزاء - سيبها فاضية لو كتاب واحد<input className="input" value={d.volumes ?? ''} onChange={(e) => set('volumes', e.target.value)} placeholder="مثال: 5 مجلدات أو جزءان" maxLength={20} /></label>
             <label>نبذة عن الكتاب<textarea className="input" rows={6} value={d.description ?? ''} onChange={(e) => set('description', e.target.value)} /></label>
             <label className="check"><input type="checkbox" checked={d.is_bestseller} onChange={(e) => set('is_bestseller', e.target.checked)} /> من الأكثر مبيعًا</label>
           </div>

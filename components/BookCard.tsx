@@ -10,6 +10,7 @@ export default function BookCard({ book, priority }: { book: Book; priority?: bo
     <article className="card">
       <Link href={`/book/${book.slug}`} className="card-cover">
         {book.bestseller && <span className="badge">الأكثر مبيعًا</span>}
+        {book.volumes && <span className={book.bestseller ? 'vol-badge below' : 'vol-badge'}>{book.volumes}</span>}
         <Cover src={book.cover} title={book.title} author={book.author} sizes="(max-width: 640px) 45vw, 200px" priority={priority} />
       </Link>
       <div className="card-body">

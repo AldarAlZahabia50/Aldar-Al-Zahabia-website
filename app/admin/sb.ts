@@ -15,6 +15,7 @@ export type Row = {
   author: string | null;
   price: number | null;
   sale_price: number | null;
+  volumes: string | null;
   description: string | null;
   category_id: number | null;
   cover_url: string | null;

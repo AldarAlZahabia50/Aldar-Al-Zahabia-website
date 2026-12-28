@@ -82,6 +82,7 @@ export default async function BookPage({ params }: { params: Promise<{ slug: str
       <div className="pdp">
         <div className="pdp-cover">
           {book.bestseller && <span className="badge">الأكثر مبيعًا</span>}
+          {book.volumes && <span className={book.bestseller ? 'vol-badge below' : 'vol-badge'}>{book.volumes}</span>}
           <Cover src={book.cover} title={book.title} author={book.author} sizes="(max-width: 768px) 80vw, 420px" priority />
         </div>
         <div className="pdp-info">

@@ -13,6 +13,8 @@ export type Book = {
   price: number | null;
   /** السعر الأصلي: موجود بس لو فيه خصم شغّال، وساعتها price بيبقى السعر بعد الخصم. */
   oldPrice?: number | null;
+  /** عدد الأجزاء: الكلام اللي بيظهر في الشارة الصفرا على الغلاف. فاضي = مفيش شارة. */
+  volumes?: string | null;
 };
 
 export type Category = { id: number; slug: string; name: string; blurb: string; icon: string };
@@ -88,6 +90,7 @@ type Row = {
   author: string | null;
   price: number | string | null;
   sale_price?: number | string | null;
+  volumes?: string | null;
   description: string | null;
   cover_url: string | null;
   is_bestseller: boolean | null;
@@ -117,6 +120,7 @@ function fromRow(r: Row, saleOn: boolean): Book {
     cover: r.cover_url || null,
     price: hasSale ? sale : price,
     oldPrice: hasSale ? price : null,
+    volumes: r.volumes?.trim() || null,
   };
 }
 
