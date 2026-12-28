@@ -167,7 +167,7 @@ h2 { font-size: clamp(1.35rem, 3vw, 1.75rem); }
 .pdp-author { font-size: 1.05rem; }
 .pdp-author a { color: var(--maroon); font-weight: 700; }
 .pdp-meta { display: flex; gap: 32px; margin: 12px 0; padding: 12px 0; border-block: 1px solid var(--line); }
-.pdp-meta dt { font-size: .8rem; color: var(--muted); }
+.pdp-meta dt { font-size: .92rem; font-weight: 700; color: #4a3d35; }
 .pdp-meta dd { margin: 0; font-weight: 700; }
 .pdp-price { font-size: 1.6rem; font-weight: 700; color: var(--maroon); margin: 8px 0; }
 .pdp-buy { margin: 16px 0; }
@@ -398,6 +398,5 @@ h2 { font-size: clamp(1.35rem, 3vw, 1.75rem); }
 /* العناوين والأسعار بنفس خط الموقع */
 :root { --f-display: var(--f-body); --f-price: var(--f-body); }
 
-/* شارة عدد الأجزاء */
-.vol-badge { position: absolute; top: 10px; right: 10px; z-index: 3; max-width: calc(100% - 20px); background: #e8b923; color: #241a16; font-size: .85rem; font-weight: 700; line-height: 1.7; padding: 2px 12px; border-radius: 99px; white-space: nowrap; overflow: hidden; }
-.vol-badge.below { top: 42px; }
+/* علامة عدد الأجزاء تحت اسم الكتاب */
+.vol-chip { align-self: flex-start; border: 1.5px solid #b8893b; color: #7a5410; border-radius: 99px; padding: 0 12px; font-size: .8rem; font-weight: 700; line-height: 1.8; }
