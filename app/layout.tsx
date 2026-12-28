@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Almarai, Amiri, IBM_Plex_Sans_Arabic } from 'next/font/google';
+import { Tajawal } from 'next/font/google';
 import Link from 'next/link';
 import Header from '@/components/Header';
 import { CartProvider } from '@/components/Cart';
@@ -7,11 +7,8 @@ import { getBooks, getCategories, getSaleOn, slim } from '@/lib/books';
 import { SITE } from '@/lib/site';
 import './globals.css';
 
-const amiri = Amiri({ subsets: ['arabic'], weight: ['400', '700'], variable: '--f-display', display: 'swap' });
-const plex = IBM_Plex_Sans_Arabic({ subsets: ['arabic'], weight: ['400', '500', '700'], variable: '--f-body', display: 'swap' });
-
-// خط الأسعار
-const almarai = Almarai({ subsets: ['arabic'], weight: ['400', '700'], variable: '--f-price', display: 'swap' });
+// خط الموقع كله (العناوين والكلام والأسعار)
+const tajawal = Tajawal({ subsets: ['arabic'], weight: ['400', '500', '700'], variable: '--f-body', display: 'swap' });
 
 const BASE = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://www.aldaralzahabia.com';
 const LOGO = `${BASE}/logo-gold.png`;
@@ -67,7 +64,7 @@ export const viewport: Viewport = { themeColor: '#7a1f2b' };
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const [books, categories, saleOn] = await Promise.all([getBooks(), getCategories(), getSaleOn()]);
   return (
-    <html lang="ar" dir="rtl" className={`${amiri.variable} ${plex.variable} ${almarai.variable}`}>
+    <html lang="ar" dir="rtl" className={tajawal.variable}>
       <body>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(orgJsonLd) }} />
         <CartProvider books={slim(books)}>
