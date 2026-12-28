@@ -158,7 +158,10 @@ export default function Header({ books, categories, fair }: { books: Book[]; cat
       {/* شريط معرض الكتاب: بيظهر ويختفي مع «تفعيل خصم المعرض» في لوحة التحكم */}
       {fair && (
         <div className="fair-strip">
-          <b>خصومات معرض القاهرة الدولي للكتاب</b>
+          <b>
+            <span className="fair-title-desktop">خصومات معرض القاهرة الدولي للكتاب</span>
+            <span className="fair-title-mobile">خصومات خاصة لمعرض الكتاب</span>
+          </b>
           <i aria-hidden>✦</i>
           <span><span className="fair-visit">زورونا في </span>قاعة 1 · جناح <bdi dir="ltr">A-24</bdi></span>
         </div>
