@@ -15,12 +15,15 @@ export default function BookCard({ book, priority }: { book: Book; priority?: bo
       <div className="card-body">
         <Link href={`/book/${book.slug}`} className="card-title">{book.title}</Link>
         <span className="card-author">{book.author}</span>
-        <span className="vol-chip" style={book.volumes ? undefined : { visibility: 'hidden' }} aria-hidden={!book.volumes}>{book.volumes || '-'}</span>
         <div className="card-foot">
-          <span className="card-price">
-            {book.oldPrice != null && <del className="old-price">{book.oldPrice.toLocaleString('ar-EG')} {SITE.currency}</del>}
-            {book.price != null ? `${book.price.toLocaleString('ar-EG')} ${SITE.currency}` : ''}
-          </span>
+          {/* سطر السعر: السعر ناحية وعدد الأجزاء ناحية */}
+          <div className="price-line">
+            <span className="card-price">
+              {book.oldPrice != null && <del className="old-price">{book.oldPrice.toLocaleString('ar-EG')} {SITE.currency}</del>}
+              {book.price != null && <span>{book.price.toLocaleString('ar-EG')} {SITE.currency}</span>}
+            </span>
+            {book.volumes && <span className="vol-chip">{book.volumes}</span>}
+          </div>
           <AddToCart book={book} />
         </div>
       </div>
